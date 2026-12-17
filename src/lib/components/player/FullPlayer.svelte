@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import { player } from '#lib/state/player.svelte.ts';
@@ -18,13 +17,9 @@
 
 	let root: HTMLDivElement;
 
-	function minimize() {
-		player.mode = 'mini';
-	}
-	function openTrack() {
-		player.mode = 'mini';
-		goto(trackHref);
-	}
+	// Minimize returns to the page underneath; Open track goes to the track page.
+	const minimize = () => player.minimize();
+	const openTrack = () => player.openPage(trackHref);
 
 	// ── Lock page scroll while fullscreen ────────────────────
 	$effect(() => {
@@ -110,7 +105,10 @@
 			<ChevronDown size={22} />
 		</button>
 		<p class="eyebrow truncate px-4">{hint ?? player.project?.name}</p>
-		<a class="icon-btn" href={trackHref} aria-label="Open track page" title="Open track page" onclick={() => (player.mode = 'mini')}
+		<a class="icon-btn" href={trackHref} aria-label="Open track page" title="Open track page" onclick={(e) => {
+				e.preventDefault();
+				openTrack();
+			}}
 			><ArrowUpRight size={20} /></a
 		>
 	</header>

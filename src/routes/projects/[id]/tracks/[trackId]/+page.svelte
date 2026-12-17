@@ -47,11 +47,8 @@
 
 	async function listen() {
 		if (!d.audio) return;
-		const ok = player.current?.id === t.id || (await player.open(t.projectId, t.id, { mode: 'full' }));
-		if (ok) {
-			player.mode = 'full';
-			goto('/listen');
-		}
+		const ok = player.current?.id === t.id || (await player.open(t.projectId, t.id));
+		if (ok) player.expand();
 	}
 
 	async function del() {
@@ -100,7 +97,7 @@
 			{#if dawPath}
 				<a class="btn btn-outline" href={openerUrl(dawPath)} title={dawPath}><FolderOpen size={16} /> Open Project</a>
 			{/if}
-			<button class="btn btn-accent" disabled={!d.audio} title={d.audio ? 'Open in the Listen tab' : 'Upload audio first'} onclick={listen}>
+			<button class="btn btn-accent" disabled={!d.audio} title={d.audio ? 'Open the fullscreen player' : 'Upload audio first'} onclick={listen}>
 				<Headphones size={16} /> Listen
 			</button>
 			{#if canEdit}

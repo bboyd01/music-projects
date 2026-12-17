@@ -1,3 +1,5 @@
+import { goto, pushState } from '$app/navigation';
+import { page } from '$app/state';
 import { api } from '#lib/api.ts';
 import type { Backdrop, TrackDetail } from '#lib/server/queries.ts';
 
@@ -38,8 +40,39 @@ class Player {
 	hasPrev = $derived(this.index > 0);
 	hasNext = $derived(this.index >= 0 && this.index < this.queue.length - 1);
 
+	/**
+	 * Open the fullscreen player over the current page. It adds a history entry
+	 * (same URL), so Back or the swipe-back gesture closes it again.
+	 */
+	expand() {
+		if (!this.current || this.mode === 'full') return;
+		if (!page.state.fullPlayer) pushState('', { fullPlayer: true });
+		this.mode = 'full';
+	}
+
+	/** Close the fullscreen player, back to whatever page was underneath. */
+	minimize() {
+		if (this.mode !== 'full') return;
+		this.mode = 'mini';
+		if (page.state.fullPlayer) history.back();
+	}
+
+	/** Leave fullscreen for a page; the player's history entry is replaced, so Back skips it. */
+	openPage(href: string) {
+		const replaceState = !!page.state.fullPlayer;
+		this.mode = 'mini';
+		return goto(href, { replaceState });
+	}
+
+	/** Keep the player in step when Back/Forward moves across its history entry. */
+	syncWithHistory() {
+		const want = !!page.state.fullPlayer && !!this.current;
+		if (this.mode === 'full' && !page.state.fullPlayer) this.mode = 'mini';
+		else if (want && this.mode !== 'full') this.mode = 'full';
+	}
+
 	/** Load a project's queue and start (or cue) a track. */
-	async open(projectId: string, trackId: string, { autoplay = true, mode }: { autoplay?: boolean; mode?: 'mini' | 'full' } = {}) {
+	async open(projectId: string, trackId: string, { autoplay = true }: { autoplay?: boolean } = {}) {
 		this.loading = true;
 		try {
 			const data = await api<QueueResponse>('GET', `/api/projects/${projectId}/queue`);
@@ -47,7 +80,6 @@ class Player {
 			this.queue = data.tracks;
 			const idx = data.tracks.findIndex((t) => t.id === trackId);
 			if (idx === -1) return false;
-			if (mode) this.mode = mode;
 			this.#select(idx, autoplay);
 			return true;
 		} finally {

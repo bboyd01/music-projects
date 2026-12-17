@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import X from '@lucide/svelte/icons/x';
 	import { player } from '#lib/state/player.svelte.ts';
@@ -9,10 +8,6 @@
 	import Transport from './Transport.svelte';
 	import CommentButtons from './CommentButtons.svelte';
 
-	function expand() {
-		player.mode = 'full';
-		goto('/listen');
-	}
 </script>
 
 <div
@@ -40,7 +35,7 @@
 			<div class="flex shrink-0 items-center gap-1.5 sm:gap-3 md:justify-center">
 				<div class="hidden md:block"><CommentButtons size={17} /></div>
 				<Transport size="sm" />
-				<button type="button" class="icon-btn" aria-label="Expand player" title="Expand" onclick={expand}>
+				<button type="button" class="icon-btn" aria-label="Expand player" title="Expand" onclick={() => player.expand()}>
 					<ChevronUp size={18} />
 				</button>
 				<button type="button" class="icon-btn -mr-1 sm:mr-0" aria-label="Close player" title="Close" onclick={() => player.stop()}>

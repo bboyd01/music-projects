@@ -7,6 +7,7 @@
 	import TabBar from '#lib/components/shell/TabBar.svelte';
 	import AudioEngine from '#lib/components/player/AudioEngine.svelte';
 	import MiniPlayer from '#lib/components/player/MiniPlayer.svelte';
+	import FullPlayer from '#lib/components/player/FullPlayer.svelte';
 	import CommentComposer from '#lib/components/comments/CommentComposer.svelte';
 	import { ui } from '#lib/state/ui.svelte.ts';
 	import { player } from '#lib/state/player.svelte.ts';
@@ -47,12 +48,13 @@
 		const route = page.route.id ?? '';
 		const projectBg = (page.data as { backdrop?: { backdrop: string } }).backdrop?.backdrop;
 		if (route.startsWith('/projects/[id]') && projectBg) ui.backdrop = projectBg;
-		else if (route === '/listen' && player.project) ui.backdrop = player.project.backdrop.backdrop;
 		else ui.backdrop = globalBackdrop;
 	});
 
-	const onListenFull = $derived(page.url.pathname === '/listen' && player.mode === 'full');
-	const showMini = $derived(!!player.current && !onListenFull);
+	// The fullscreen player sits over whatever page is open; Back closes it.
+	$effect(() => player.syncWithHistory());
+	const showFull = $derived(!!player.current && player.mode === 'full');
+	const showMini = $derived(!!player.current && !showFull);
 </script>
 
 <svelte:head>
@@ -73,6 +75,7 @@
 		</main>
 	</div>
 	{#if showMini && !ui.keyboardOpen}<MiniPlayer />{/if}
+	{#if showFull}<FullPlayer />{/if}
 	{#if !ui.keyboardOpen}<TabBar />{/if}
 	<CommentComposer />
 	<AudioEngine />

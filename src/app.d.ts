@@ -7,7 +7,10 @@ declare global {
 			/** How this request was authenticated. */
 			authVia: 'session' | 'token' | null;
 		}
-		// interface PageState {}
+		interface PageState {
+			/** The fullscreen player is open (a history entry, so Back closes it). */
+			fullPlayer?: boolean;
+		}
 	}
 }
 
