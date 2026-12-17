@@ -13,7 +13,7 @@
 	const fullImage = $derived(player.project?.backdrop.full ?? null);
 	// Only feature a real cover as the visual; generic default backgrounds stay ambient.
 	const featured = $derived(player.project?.backdrop.source === 'default' ? null : fullImage);
-	const trackHref = $derived(`/projects/${player.project?.id}/tracks/${player.current?.id}`);
+	const trackHref = $derived(player.trackHref(player.current?.id));
 
 	let root: HTMLDivElement;
 

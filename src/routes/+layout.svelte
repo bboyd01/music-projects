@@ -55,8 +55,13 @@
 	$effect(() => player.syncWithHistory());
 	const showFull = $derived(!!player.current && player.mode === 'full');
 	const showMini = $derived(!!player.current && !showFull);
-	// Share links are standalone pages (no sidebar or app player), even for someone signed in.
+	// Share links are standalone pages (no sidebar), even for someone signed in. The player
+	// works the same there, reading from the link instead of the app.
 	const shared = $derived((page.route.id ?? '').startsWith('/s/'));
+	$effect(() => {
+		const share = (page.data as { share?: { base: string; projectLink: boolean } }).share;
+		player.setShare(shared ? (share ?? null) : null);
+	});
 </script>
 
 <svelte:head>
@@ -66,7 +71,12 @@
 <Backdrop />
 
 {#if shared}
-	{@render children()}
+	<main class:has-mini={showMini} class="pb-[env(safe-area-inset-bottom)]">
+		{@render children()}
+	</main>
+	{#if showMini}<MiniPlayer />{/if}
+	{#if showFull}<FullPlayer />{/if}
+	<AudioEngine />
 {:else if data.user}
 	<div class="flex min-h-dvh">
 		<Sidebar />

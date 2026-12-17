@@ -1,59 +1,80 @@
 <script lang="ts">
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import MessageSquare from '@lucide/svelte/icons/message-square';
-	import SquareCheck from '@lucide/svelte/icons/square-check';
-	import TrackIcon from '../TrackIcon.svelte';
+	import Table from '@lucide/svelte/icons/table-2';
+	import List from '@lucide/svelte/icons/list';
+	import Music from '@lucide/svelte/icons/music';
+	import TableView from '../tracks/TableView.svelte';
+	import ListView from '../tracks/ListView.svelte';
 	import Canvas from '../inspirations/Canvas.svelte';
 	import { formatTime } from '#lib/time.ts';
 	import type { SharedProject } from '#lib/server/share-view.ts';
 
+	/** The app's project page, read-only, with only the columns and sections the sharer chose. */
 	let { view }: { view: SharedProject } = $props();
-	const total = $derived(view.tracks.reduce((s, t) => s + (t.duration ?? 0), 0));
+
+	const views = [
+		{ id: 'table', label: 'Table', icon: Table },
+		{ id: 'list', label: 'List', icon: List }
+	] as const;
+	let mode = $state<'table' | 'list'>('table');
+	const totalSeconds = $derived(view.tracks.reduce((sum, t) => sum + (t.audio?.duration ?? 0), 0));
+	const href = (id: string) => `${view.base}/t/${id}`;
+	const noop = () => {};
 </script>
 
 <svelte:head>
-	<title>{view.project.name} · Shared</title>
+	<title>{view.project.name} · Music Projects</title>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-8 md:pt-12">
+<div class="mx-auto max-w-6xl px-4 pt-8 sm:px-8 md:pt-10">
 	<header class="enter mb-8">
-		<p class="eyebrow mb-3">Shared project</p>
-		<h1 class="serif text-4xl leading-tight sm:text-5xl">{view.project.name}</h1>
+		<h1 class="serif line-clamp-2 text-4xl leading-tight break-words sm:text-5xl" title={view.project.name}>{view.project.name}</h1>
 		{#if view.project.description}<p class="mt-3 max-w-2xl whitespace-pre-wrap text-fg-2">{view.project.description}</p>{/if}
 	</header>
 
-	<section class="enter">
-		<h2 class="section-title mb-3">
-			Tracks <span class="tabular ml-1 font-normal text-fg-3">{view.tracks.length}{total ? ` · ${formatTime(total)}` : ''}</span>
-		</h2>
-		{#if view.tracks.length}
-			<ul class="card divide-y divide-line overflow-hidden p-0">
-				{#each view.tracks as t, i (t.id)}
-					<li>
-						<a href="{view.base}/t/{t.id}" class="flex items-center gap-3 px-4 py-3 hover:bg-hover">
-							<span class="tabular w-5 text-right text-[13px] text-fg-3">{i + 1}</span>
-							<span class="text-fg-2"><TrackIcon icon={t.icon ?? 'note'} size={16} /></span>
-							<span class="min-w-0 flex-1 truncate font-medium">{t.title}</span>
-							{#if t.commentCount}<span class="hidden items-center gap-1 text-[13px] text-fg-3 sm:flex"><MessageSquare size={13} /> {t.commentCount}</span>{/if}
-							{#if t.todoTotal}<span class="hidden items-center gap-1 text-[13px] text-fg-3 sm:flex"><SquareCheck size={13} /> {t.todoDone}/{t.todoTotal}</span>{/if}
-							{#if t.duration}<span class="tabular text-[13px] text-fg-3">{formatTime(t.duration)}</span>{/if}
-							<ChevronRight size={16} class="text-fg-3" />
-						</a>
-					</li>
+	<section aria-labelledby="tracks-heading" class="mb-12">
+		<div class="mb-3 flex items-baseline gap-3">
+			<h2 id="tracks-heading" class="serif text-2xl">Tracks</h2>
+			{#if totalSeconds > 0}<span class="tabular text-[14px] text-fg-2">{formatTime(totalSeconds)} total</span>{/if}
+		</div>
+		<div class="mb-4 flex flex-wrap items-center gap-2">
+			<div class="glass flex rounded-lg p-0.5" role="tablist" aria-label="View">
+				{#each views as v (v.id)}
+					<button
+						type="button"
+						role="tab"
+						aria-label={v.label}
+						aria-selected={mode === v.id}
+						class="flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13.5px] font-medium {mode === v.id ? 'bg-hover text-fg' : 'text-fg-3 hover:text-fg-2'}"
+						onclick={() => (mode = v.id)}
+					>
+						<v.icon size={14} />
+						<span class="hidden sm:inline">{v.label}</span>
+					</button>
 				{/each}
-			</ul>
+			</div>
+		</div>
+
+		{#if view.tracks.length === 0}
+			<div class="card flex flex-col items-center px-6 py-14 text-center">
+				<Music size={26} class="mb-3 text-fg-3" strokeWidth={1.5} />
+				<p class="serif text-xl">No tracks yet</p>
+			</div>
+		{:else if mode === 'table'}
+			<TableView tracks={view.tracks} projectId={view.project.id} fields={view.fields} canEdit={false} onpatch={noop} onreorder={noop} trackHref={href} />
 		{:else}
-			<p class="text-fg-3">No tracks yet.</p>
+			<ListView tracks={view.tracks} projectId={view.project.id} fields={view.fields} canEdit={false} onpatch={noop} trackHref={href} />
 		{/if}
 	</section>
 
-	{#if view.inspirations?.length}
-		<section class="enter mt-10">
-			<h2 class="section-title mb-3">Inspirations</h2>
-			<Canvas items={view.inspirations} connections={view.connections ?? []} projectId="" canEdit={false} />
+	{#if view.inspirations}
+		<section aria-labelledby="inspirations-heading">
+			<h2 id="inspirations-heading" class="serif mb-3 text-2xl">Inspirations</h2>
+			<div class="breakout-wide">
+				<Canvas items={view.inspirations} connections={view.connections ?? []} projectId={view.project.id} canEdit={false} />
+			</div>
 		</section>
 	{/if}
 
-	<p class="mt-14 text-center text-[13px] text-fg-3">Shared from Music Projects · view and listen only</p>
+	<p class="mt-14 pb-6 text-center text-[13px] text-fg-3">Shared from Music Projects · view and listen only</p>
 </div>

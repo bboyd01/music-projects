@@ -13,7 +13,7 @@
 		player.duration = el.duration;
 		const t = player.current;
 		// Store the browser-reported duration if the server couldn't parse one.
-		if (t && !t.duration && Number.isFinite(el.duration) && !reported.has(t.id)) {
+		if (t && !player.share && !t.duration && Number.isFinite(el.duration) && !reported.has(t.id)) {
 			reported.add(t.id);
 			fetch(`/api/tracks/${t.id}/audio`, {
 				method: 'PATCH',

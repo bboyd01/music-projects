@@ -155,6 +155,7 @@ Editors and owners can share a read-only link with people who don't have an acco
 - **Track:** the **Share** button next to Listen. **Project:** the **Share** button left of **+ Track** (the link covers every track in the project), or Project → Settings → Sharing.
 - **Choose what's shown:** Audio, Description, Todo, Comments, Inspirations (all on by default). Sections that aren't chosen are never sent to the recipient, not just hidden.
 - **Copy Link** builds the link in your browser from a secret share key on the project (and track); the same choices always give the same link. **Revoke all sharing** gives the track or project a new key, which turns off every earlier link to it (a project's also turns off its tracks' links).
+- **Shared pages look like the app**: the same track list (Table or List, with only the shared columns), track page, play buttons, mini player and fullscreen player, all read-only.
 - **Recipients** see a welcome screen first. Its button only exists once JavaScript runs and makes the browser solve a small proof-of-work puzzle (a fraction of a second); the server then sets a signed cookie for that one link. Shared pages are marked `noindex`, send no referrer, and can't change anything: no comments, todos or edits.
 - Nothing is stored per link: the server checks a link by recomputing its fingerprint from the keys, so a recipient can't edit a link to show more. Audio and images on a shared page are served through the link itself and stop working when it's revoked.
 

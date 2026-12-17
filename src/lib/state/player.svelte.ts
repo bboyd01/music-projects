@@ -36,6 +36,12 @@ class Player {
 	detail = $state<TrackDetail | null>(null);
 	loading = $state(false);
 
+	/**
+	 * On a share link the player reads from the link (/s/<token>/queue, /detail)
+	 * instead of the app's API; null in the app.
+	 */
+	share = $state<{ base: string; projectLink: boolean } | null>(null);
+
 	current = $derived(this.index >= 0 ? (this.queue[this.index] ?? null) : null);
 	hasPrev = $derived(this.index > 0);
 	hasNext = $derived(this.index >= 0 && this.index < this.queue.length - 1);
@@ -71,11 +77,28 @@ class Player {
 		else if (want && this.mode !== 'full') this.mode = 'full';
 	}
 
+	/** Switch between the app and a share link; whatever was playing from the other one stops. */
+	setShare(share: { base: string; projectLink: boolean } | null) {
+		if (this.share?.base === share?.base) return;
+		if (this.current) this.stop();
+		this.share = share;
+	}
+
+	#queueUrl(projectId: string) {
+		return this.share ? `${this.share.base}/queue` : `/api/projects/${projectId}/queue`;
+	}
+
+	/** The page for a track: the app's track page, or the shared one. */
+	trackHref(trackId: string | undefined) {
+		if (this.share) return this.share.projectLink ? `${this.share.base}/t/${trackId}` : this.share.base;
+		return `/projects/${this.project?.id}/tracks/${trackId}`;
+	}
+
 	/** Load a project's queue and start (or cue) a track. */
 	async open(projectId: string, trackId: string, { autoplay = true }: { autoplay?: boolean } = {}) {
 		this.loading = true;
 		try {
-			const data = await api<QueueResponse>('GET', `/api/projects/${projectId}/queue`);
+			const data = await api<QueueResponse>('GET', this.#queueUrl(projectId));
 			this.project = data.project;
 			this.queue = data.tracks;
 			const idx = data.tracks.findIndex((t) => t.id === trackId);
@@ -92,7 +115,7 @@ class Player {
 		if (!this.project) return;
 		const currentId = this.current?.id;
 		const currentUrl = this.current?.url;
-		const data = await api<QueueResponse>('GET', `/api/projects/${this.project.id}/queue`, undefined, { quiet: true });
+		const data = await api<QueueResponse>('GET', this.#queueUrl(this.project.id), undefined, { quiet: true });
 		this.project = data.project;
 		this.queue = data.tracks;
 		const idx = data.tracks.findIndex((t) => t.id === currentId);
@@ -127,7 +150,8 @@ class Player {
 			return;
 		}
 		try {
-			const d = await api<TrackDetail>('GET', `/api/tracks/${t.id}/detail`, undefined, { quiet: true });
+			const url = this.share ? `${this.share.base}/detail/${t.id}` : `/api/tracks/${t.id}/detail`;
+			const d = await api<TrackDetail>('GET', url, undefined, { quiet: true });
 			if (this.current?.id === t.id) this.detail = d;
 		} catch {
 			/* keep previous detail */

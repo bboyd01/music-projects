@@ -7,5 +7,10 @@ export function load({ params, cookies, setHeaders }) {
 	if (!link) error(404, 'This link isn’t available. It may have been turned off.');
 	// Until the welcome screen is passed, nothing about the content is sent.
 	if (!isViewer(link, cookies)) return { gate: issueChallenge(link), kind: link.trackId ? ('track' as const) : ('project' as const) };
-	return { gate: null, kind: link.trackId ? ('track' as const) : ('project' as const) };
+	return {
+		gate: null,
+		kind: link.trackId ? ('track' as const) : ('project' as const),
+		/** Where the app's player reads this link's queue and track pages. */
+		share: { base: `/s/${params.token}`, projectLink: !link.trackId }
+	};
 }

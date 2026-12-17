@@ -15,13 +15,16 @@
 		projectId,
 		fields,
 		canEdit,
-		onpatch
+		onpatch,
+		trackHref = (id: string) => `/projects/${projectId}/tracks/${id}`
 	}: {
 		tracks: TrackRow[];
 		projectId: string;
 		fields: TrackFieldId[];
 		canEdit: boolean;
 		onpatch: (id: string, patch: Record<string, unknown>) => void;
+		/** Where an item opens (shared pages use their own track URLs). */
+		trackHref?: (id: string) => string;
 	} = $props();
 
 	const has = (f: TrackFieldId) => fields.includes(f);
@@ -30,7 +33,7 @@
 <ul class="space-y-2">
 	{#each tracks as t, i (t.id)}
 		<li class="enter" style:animation-delay="{Math.min(i, 12) * 12}ms">
-			<a href="/projects/{projectId}/tracks/{t.id}" class="item card flex items-center gap-3 px-3 py-3 sm:px-4">
+			<a href={trackHref(t.id)} class="item card flex items-center gap-3 px-3 py-3 sm:px-4">
 				<span class="tabular w-5 shrink-0 text-right text-[14px] text-fg-3">{i + 1}</span>
 				<PlayButton {projectId} trackId={t.id} disabled={!t.audio} />
 				<TrackIconButton

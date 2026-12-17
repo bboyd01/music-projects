@@ -22,7 +22,8 @@
 		members,
 		role,
 		onchange,
-		listClass = 'max-h-[28rem]'
+		listClass = 'max-h-[28rem]',
+		readonly = false
 	}: {
 		comments: CommentView[];
 		trackId: string;
@@ -32,6 +33,8 @@
 		onchange: () => void;
 		/** Height of the scrolling list; older comments scroll up. */
 		listClass?: string;
+		/** Shared pages: show comments only, no way to add or change them. */
+		readonly?: boolean;
 	} = $props();
 
 	let body = $state('');
@@ -41,7 +44,7 @@
 
 	const isPlaying = $derived(player.current?.id === trackId);
 	const me = $derived(page.data.user);
-	const canEdit = $derived(role !== 'viewer');
+	const canEdit = $derived(role !== 'viewer' && !readonly);
 	// Oldest first, newest at the bottom next to the input (like a chat).
 	// Server sends newest first; reversing keeps a stable order even for same-millisecond ties.
 	const ordered = $derived([...comments].reverse());
@@ -106,7 +109,7 @@
 	}
 	$effect(() => () => clearTimeout(disarm));
 
-	const canResolve = (c: CommentView) => (role !== 'viewer' || c.author.id === me?.id);
+	const canResolve = (c: CommentView) => !readonly && (role !== 'viewer' || c.author.id === me?.id);
 </script>
 
 <div class="flex min-h-0 flex-col">
@@ -156,7 +159,7 @@
 								</button>
 							{/if}
 						</div>
-						{#if c.author.id === me?.id || role === 'owner'}
+						{#if !readonly && (c.author.id === me?.id || role === 'owner')}
 							{@const isArmed = armed === c.id}
 							<button
 								type="button"
@@ -180,23 +183,25 @@
 		{/each}
 	</div>
 
-	<div class="mt-3 border-t border-line pt-3">
-		<MentionInput bind:value={body} {members} rows={2} onsubmit={post} />
-		<div class="mt-2 flex items-center gap-2">
-			{#if isPlaying}
-				<button
-					type="button"
-					class="chip {atPlayhead ? '!bg-accent-soft !text-accent' : ''}"
-					aria-pressed={atPlayhead}
-					onclick={() => (atPlayhead = !atPlayhead)}
-				>
-					<MessageSquareDot size={13} />
-					{atPlayhead ? `At ${formatTime(commentTimestamp(player.time))}` : 'At playhead'}
-				</button>
-			{/if}
-			<button class="btn btn-primary ml-auto h-8" disabled={!body.trim() || busy} onclick={post}>Comment</button>
+	{#if !readonly}
+		<div class="mt-3 border-t border-line pt-3">
+			<MentionInput bind:value={body} {members} rows={2} onsubmit={post} />
+			<div class="mt-2 flex items-center gap-2">
+				{#if isPlaying}
+					<button
+						type="button"
+						class="chip {atPlayhead ? '!bg-accent-soft !text-accent' : ''}"
+						aria-pressed={atPlayhead}
+						onclick={() => (atPlayhead = !atPlayhead)}
+					>
+						<MessageSquareDot size={13} />
+						{atPlayhead ? `At ${formatTime(commentTimestamp(player.time))}` : 'At playhead'}
+					</button>
+				{/if}
+				<button class="btn btn-primary ml-auto h-8" disabled={!body.trim() || busy} onclick={post}>Comment</button>
+			</div>
 		</div>
-	</div>
+	{/if}
 </div>
 
 <style>

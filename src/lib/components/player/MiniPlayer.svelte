@@ -10,8 +10,11 @@
 
 </script>
 
+<!-- Shared pages have no sidebar or tab bar, so the bar sits at the bottom edge. -->
 <div
-	class="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+3.9rem)] z-40 md:right-4 md:bottom-4 md:left-[248px]"
+	class="fixed inset-x-2 z-40 md:right-4 md:bottom-4 {player.share
+		? 'bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] md:left-4'
+		: 'bottom-[calc(env(safe-area-inset-bottom)+3.9rem)] md:left-[248px]'}"
 	transition:slide={{ y: 10 }}
 >
 	<div class="glass-blur rounded-2xl px-3 pt-1 pb-2 md:px-4">
@@ -24,7 +27,7 @@
 				</span>
 				<!-- Tapping the title goes to the track page; the player stays minimized. -->
 				<a
-					href="/projects/{player.project?.id}/tracks/{player.current?.id}"
+					href={player.trackHref(player.current?.id)}
 					class="ml-1 min-w-0 flex-1 leading-tight sm:ml-0"
 					title="Open track"
 				>

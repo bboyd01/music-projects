@@ -17,7 +17,8 @@
 		fields,
 		canEdit,
 		onpatch,
-		onreorder
+		onreorder,
+		trackHref = (id: string) => `/projects/${projectId}/tracks/${id}`
 	}: {
 		tracks: TrackRow[];
 		projectId: string;
@@ -25,10 +26,12 @@
 		canEdit: boolean;
 		onpatch: (id: string, patch: Record<string, unknown>) => void;
 		onreorder: (ids: string[]) => void;
+		/** Where a row opens (shared pages use their own track URLs). */
+		trackHref?: (id: string) => string;
 	} = $props();
 
 	const has = (f: TrackFieldId) => fields.includes(f);
-	const open = (id: string) => goto(`/projects/${projectId}/tracks/${id}`);
+	const open = (id: string) => goto(trackHref(id));
 
 	let dragId = $state<string | null>(null);
 	let overId = $state<string | null>(null);
