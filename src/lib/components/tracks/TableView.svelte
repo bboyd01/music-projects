@@ -95,7 +95,7 @@
 					<td class="tabular !px-1 text-right text-[14px] text-fg-3">{i + 1}</td>
 					<td>
 						<div class="flex min-w-0 items-center gap-2.5">
-							<TrackIconButton title={t.title} icon={t.icon} size={16} class="-m-1 p-1" />
+							<TrackIconButton title={t.title} icon={t.icon} size={16} placeholder class="-m-1 p-1" />
 							<span class="truncate font-medium">{t.title}</span>
 						</div>
 					</td>

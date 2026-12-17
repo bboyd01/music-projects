@@ -93,7 +93,7 @@
 						animate:flip={{ duration: dur('panel') }}
 					>
 						<div class="flex items-start gap-2">
-							<TrackIconButton title={t.title} icon={t.icon} size={15} class="-m-1 mt-0 p-1" />
+							<TrackIconButton title={t.title} icon={t.icon} size={15} placeholder class="-m-1 mt-0 p-1" />
 							<p class="min-w-0 flex-1 text-[14.5px] leading-snug font-medium">{t.title}</p>
 							<span class="-mt-1 -mr-1"><PlayButton {projectId} trackId={t.id} disabled={!t.audio} /></span>
 						</div>
