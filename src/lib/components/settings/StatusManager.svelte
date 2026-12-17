@@ -9,6 +9,7 @@
 	import { statusPalette } from '#lib/palette.ts';
 	import type { Status } from '#lib/server/db/schema.ts';
 	import Popover from '../Popover.svelte';
+	import { vivid } from '#lib/status-colors.ts';
 
 	let { scope, statuses }: { scope: 'project' | 'track'; statuses: Status[] } = $props();
 	const list = $derived(statuses.filter((s) => s.scope === scope));
@@ -46,7 +47,7 @@
 	{#each list as s, i (s.id)}
 		<li class="flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-hover">
 			<Popover label="Color" width={196} triggerClass="flex size-7 items-center justify-center rounded-md hover:bg-hover">
-				{#snippet trigger()}<span class="size-3 rounded-full" style:background={s.color}></span>{/snippet}
+				{#snippet trigger()}<span class="size-3 rounded-full" style:background={vivid(s.color)}></span>{/snippet}
 				{#snippet children({ close })}
 					<div class="grid grid-cols-6 gap-1 p-1.5">
 						{#each statusPalette as c (c.value)}
@@ -59,7 +60,7 @@
 									patch(s.id, { color: c.value });
 								}}
 							>
-								<span class="flex size-4 items-center justify-center rounded-full text-black/70" style:background={c.value}>
+								<span class="flex size-4 items-center justify-center rounded-full text-black/70" style:background={vivid(c.value)}>
 									{#if c.value === s.color}<Check size={10} strokeWidth={3} />{/if}
 								</span>
 							</button>

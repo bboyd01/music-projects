@@ -3,19 +3,23 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Popover from './Popover.svelte';
 	import type { Status } from '#lib/server/db/schema.ts';
+	import { pillStyle, vivid } from '#lib/status-colors.ts';
 
 	let {
 		scope,
 		value,
 		onchange,
 		disabled = false,
-		size = 'md'
+		size = 'md',
+		tone = 'auto'
 	}: {
 		scope: 'project' | 'track';
 		value: string | null;
 		onchange: (id: string) => void;
 		disabled?: boolean;
 		size?: 'sm' | 'md';
+		/** 'dark' keeps the dark-theme pill in both themes (e.g. over photos with white text). */
+		tone?: 'auto' | 'dark';
 	} = $props();
 
 	const statuses = $derived(((page.data.statuses ?? []) as Status[]).filter((s) => s.scope === scope));
@@ -23,12 +27,8 @@
 </script>
 
 {#snippet pill()}
-	<span
-		class="chip {size === 'sm' ? 'h-[22px] px-2 text-[12.5px]' : ''}"
-		style:background="color-mix(in srgb, {current?.color ?? 'var(--fg-3)'} 16%, transparent)"
-		style:color="color-mix(in srgb, {current?.color ?? 'var(--fg-3)'} 85%, var(--fg))"
-	>
-		<span class="size-1.5 rounded-full" style:background={current?.color ?? 'var(--fg-3)'}></span>
+	<span class="chip status-pill {tone === 'dark' ? 'tone-dark' : ''} {size === 'sm' ? 'h-[22px] px-2 text-[12.5px]' : ''}" style={pillStyle(current?.color)}>
+		<span class="dot size-1.5 rounded-full"></span>
 		{current?.name ?? 'No status'}
 	</span>
 {/snippet}
@@ -49,7 +49,7 @@
 						if (s.id !== value) onchange(s.id);
 					}}
 				>
-					<span class="size-2 rounded-full" style:background={s.color}></span>
+					<span class="size-2 rounded-full" style:background={vivid(s.color)}></span>
 					<span class="flex-1">{s.name}</span>
 					{#if s.id === value}<Check size={14} />{/if}
 				</button>

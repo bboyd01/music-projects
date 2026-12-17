@@ -57,7 +57,7 @@
 					<div class="pointer-events-none absolute inset-0" style:background="var(--card-scrim)"></div>
 					<div class="pointer-events-none relative flex h-48 flex-col justify-between p-5 text-white">
 						<div class="pointer-events-auto relative z-10 self-start">
-							<StatusSelect scope="project" value={p.statusId} size="sm" disabled={p.role === 'viewer'} onchange={(s) => setStatus(p.id, s)} />
+							<StatusSelect scope="project" value={p.statusId} size="sm" tone="dark" disabled={p.role === 'viewer'} onchange={(s) => setStatus(p.id, s)} />
 						</div>
 						<div>
 							<h2 class="serif text-2xl leading-tight">{p.name}</h2>

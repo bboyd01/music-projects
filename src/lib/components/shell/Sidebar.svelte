@@ -3,10 +3,14 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import { navItems, isActive } from './nav';
 	import type { Status } from '#lib/server/db/schema.ts';
+	import { vivid } from '#lib/status-colors.ts';
 
 	const projects = $derived((page.data.projects ?? []) as { id: string; name: string; statusId: string | null }[]);
 	const statuses = $derived((page.data.statuses ?? []) as Status[]);
-	const colorOf = (id: string | null) => statuses.find((s) => s.id === id)?.color ?? 'var(--fg-3)';
+	const colorOf = (id: string | null) => {
+		const c = statuses.find((s) => s.id === id)?.color;
+		return c ? vivid(c) : 'var(--fg-3)';
+	};
 	const currentProject = $derived(page.params.id);
 </script>
 

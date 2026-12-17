@@ -11,6 +11,7 @@
 	import TrackIconButton from './TrackIconButton.svelte';
 	import StatusSelect from '../StatusSelect.svelte';
 	import PlayButton from './PlayButton.svelte';
+	import { vivid } from '#lib/status-colors.ts';
 
 	let {
 		tracks,
@@ -64,12 +65,12 @@
 		>
 			{#if col.tracks.length === 0}
 				<header class="flex flex-col items-center gap-2 py-3" title="{col.status?.name ?? 'No status'} (empty)">
-					<span class="size-2 shrink-0 rounded-full" style:background={col.status?.color ?? 'var(--fg-3)'}></span>
+					<span class="size-2 shrink-0 rounded-full" style:background={col.status ? vivid(col.status.color) : 'var(--fg-3)'}></span>
 					<h3 class="text-[13.5px] font-semibold whitespace-nowrap text-fg-2 [writing-mode:vertical-rl]">{col.status?.name ?? 'No status'}</h3>
 				</header>
 			{:else}
 			<header class="flex items-center gap-2 px-3.5 pt-3 pb-2">
-				<span class="size-2 shrink-0 rounded-full" style:background={col.status?.color ?? 'var(--fg-3)'}></span>
+				<span class="size-2 shrink-0 rounded-full" style:background={col.status ? vivid(col.status.color) : 'var(--fg-3)'}></span>
 				<h3 class="truncate text-[14px] font-semibold">{col.status?.name ?? 'No status'}</h3>
 				<span class="tabular text-[13px] text-fg-3">{col.tracks.length}</span>
 			</header>

@@ -332,6 +332,28 @@
 		background: var(--hover);
 		color: var(--fg-2);
 	}
+	/* Status pills: colors come from status-colors.ts as inline variables, one set
+	   per theme, worked out so the text stays readable over any background. */
+	.status-pill {
+		background: var(--sp-bg-d);
+		color: var(--sp-fg-d);
+		--sp-dot: var(--sp-dot-d);
+	}
+	.status-pill .dot {
+		background: var(--sp-dot);
+	}
+	:root[data-theme='light'] .status-pill:not(.tone-dark) {
+		background: var(--sp-bg-l);
+		color: var(--sp-fg-l);
+		--sp-dot: var(--sp-dot-l);
+	}
+	@media (prefers-color-scheme: light) {
+		:root[data-theme='system'] .status-pill:not(.tone-dark) {
+			background: var(--sp-bg-l);
+			color: var(--sp-fg-l);
+			--sp-dot: var(--sp-dot-l);
+		}
+	}
 	.ts-chip {
 		font-variant-numeric: tabular-nums;
 		@apply inline-flex h-5 items-center rounded px-1.5 text-[12px] font-semibold;
