@@ -10,6 +10,7 @@ A self-hosted workspace for music composition projects: tracks, sketches, creati
 - **Todos**: multiple checklists per track, optional timestamps, sort by added order or timestamp
 - **Inspirations**: each project has a canvas where you drag, drop and resize text, images and songs, and connect items with lines (plain, dotted, arrow, two-way). Each track has its own separate list. Search songs as you type, or paste an Apple Music / Spotify link
 - **Discord**: new comments are posted to a channel webhook, and @mentioned people are pinged
+- **Sharing**: read-only links to a track or project for people without an account, with a choice of what's shown and one-click revoke
 - **Accounts**: sign in with email or username; admin-managed users; per-project sharing (owner / editor / viewer); a shareable demo account with sample projects
 - **Dark & light themes**, subtle animations (≤130ms) with an option to turn them off on mobile
 
@@ -146,6 +147,16 @@ curl -X POST -H "Authorization: Bearer mp_…" -H "Content-Type: audio/mpeg" \
 - **Pings:** to be pinged when @mentioned, add your Discord user ID under Settings → Profile (Discord: enable *Developer Mode*, then *Copy User ID*).
 
 Comments are stored in the app. Discord only receives notifications.
+
+## Sharing
+
+Editors and owners can share a read-only link with people who don't have an account:
+
+- **Track:** the **Share** button next to Listen. **Project:** the **Share** button left of **+ Track** (the link covers every track in the project), or Project → Settings → Sharing.
+- **Choose what's shown:** Audio, Description, Todo, Comments, Inspirations (all on by default). Sections that aren't chosen are never sent to the recipient, not just hidden.
+- **Copy Link** creates a new link each time, so different people can get different views. **Revoke all sharing** turns off every link to that track, or to the project and all its tracks.
+- **Recipients** see a welcome screen first. Its button only exists once JavaScript runs and makes the browser solve a small proof-of-work puzzle (a fraction of a second); the server then sets a signed cookie for that one link. Shared pages are marked `noindex`, send no referrer, and can't change anything: no comments, todos or edits.
+- Links are random and only their hash is stored; audio and images on a shared page are served through the link itself and stop working when it's revoked.
 
 ## Demo account
 

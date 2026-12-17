@@ -534,7 +534,8 @@
 	{/if}
 </div>
 <p class="mt-2 hidden text-[13px] text-fg-3 md:block">
-	Drag the background to pan · Ctrl/⌘ + scroll or pinch to zoom · drag an edge dot onto another item to connect · click a line to style it · double-click text to edit
+	Drag the background to pan · Ctrl/⌘ + scroll or pinch to zoom{#if canEdit}
+		· drag an edge dot onto another item to connect · click a line to style it · double-click text to edit{/if}
 </p>
 
 {#if lineMenu && menuConn}

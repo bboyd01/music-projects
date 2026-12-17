@@ -302,6 +302,35 @@ export const apiTokens = sqliteTable(
 	(t) => [index('api_tokens_user_idx').on(t.userId)]
 );
 
+export type ShareOptions = {
+	audio: boolean;
+	description: boolean;
+	todos: boolean;
+	comments: boolean;
+	inspirations: boolean;
+};
+
+/**
+ * Read-only share links for a track, or for a project (all its tracks).
+ * Only a hash of the link's secret is stored; deleting rows revokes them.
+ */
+export const shareLinks = sqliteTable(
+	'share_links',
+	{
+		id: text('id').primaryKey(),
+		tokenHash: text('token_hash').notNull().unique(),
+		projectId: text('project_id')
+			.notNull()
+			.references(() => projects.id, { onDelete: 'cascade' }),
+		/** Null = the whole project. */
+		trackId: text('track_id').references(() => tracks.id, { onDelete: 'cascade' }),
+		options: text('options', { mode: 'json' }).$type<ShareOptions>().notNull(),
+		createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+		createdAt: createdAt()
+	},
+	(t) => [index('share_links_project_idx').on(t.projectId), index('share_links_track_idx').on(t.trackId)]
+);
+
 export type User = typeof users.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Track = typeof tracks.$inferSelect;
@@ -313,3 +342,4 @@ export type Inspiration = typeof inspirations.$inferSelect;
 export type AudioFile = typeof audioFiles.$inferSelect;
 export type Connection = typeof connections.$inferSelect;
 export type Role = 'owner' | 'editor' | 'viewer';
+export type ShareLink = typeof shareLinks.$inferSelect;

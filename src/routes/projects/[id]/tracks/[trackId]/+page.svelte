@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import Headphones from '@lucide/svelte/icons/headphones';
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { api } from '#lib/api.ts';
 	import { player } from '#lib/state/player.svelte.ts';
@@ -50,6 +52,8 @@
 		const ok = player.current?.id === t.id || (await player.open(t.projectId, t.id));
 		if (ok) player.expand();
 	}
+
+	let sharing = $state(false);
 
 	async function del() {
 		if (!confirm(`Delete “${t.title}”? Its audio, comments and todos will be removed.`)) return;
@@ -101,6 +105,7 @@
 				<Headphones size={16} /> Listen
 			</button>
 			{#if canEdit}
+				<button class="btn btn-secondary" onclick={() => (sharing = true)}><Share2 size={16} /> Share</button>
 				<button class="icon-btn hover:text-danger" title="Delete track" aria-label="Delete track" onclick={del}><Trash2 size={16} /></button>
 			{/if}
 		</div>
@@ -113,6 +118,7 @@
 		{/if}
 		<button class="btn btn-accent h-10 flex-1" disabled={!d.audio} onclick={listen}><Headphones size={16} /> Listen</button>
 		{#if canEdit}
+			<button class="btn btn-secondary h-10" onclick={() => (sharing = true)}><Share2 size={16} /> Share</button>
 			<button class="icon-btn size-10 hover:text-danger" aria-label="Delete track" onclick={del}><Trash2 size={17} /></button>
 		{/if}
 	</div>
@@ -170,3 +176,5 @@
 	<h3 class="section-title mb-3">Inspirations</h3>
 	<InspirationList items={d.inspirations} projectId={t.projectId} trackId={t.id} {canEdit} onchange={refresh} />
 </section>
+
+{#if canEdit}<ShareDialog bind:open={sharing} kind="track" id={t.id} />{/if}

@@ -47,7 +47,7 @@
 	$effect(() => {
 		const route = page.route.id ?? '';
 		const projectBg = (page.data as { backdrop?: { backdrop: string } }).backdrop?.backdrop;
-		if (route.startsWith('/projects/[id]') && projectBg) ui.backdrop = projectBg;
+		if ((route.startsWith('/projects/[id]') || route.startsWith('/s/')) && projectBg) ui.backdrop = projectBg;
 		else ui.backdrop = globalBackdrop;
 	});
 
@@ -55,6 +55,8 @@
 	$effect(() => player.syncWithHistory());
 	const showFull = $derived(!!player.current && player.mode === 'full');
 	const showMini = $derived(!!player.current && !showFull);
+	// Share links are standalone pages (no sidebar or app player), even for someone signed in.
+	const shared = $derived((page.route.id ?? '').startsWith('/s/'));
 </script>
 
 <svelte:head>
@@ -63,7 +65,9 @@
 
 <Backdrop />
 
-{#if data.user}
+{#if shared}
+	{@render children()}
+{:else if data.user}
 	<div class="flex min-h-dvh">
 		<Sidebar />
 		<main

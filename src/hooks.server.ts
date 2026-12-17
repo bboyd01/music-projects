@@ -5,7 +5,8 @@ import { SESSION_COOKIE, toSafeUser, validateSession } from '#lib/server/auth.ts
 import { userForBearer } from '#lib/server/tokens.ts';
 import { readDemoPrefs } from '#lib/server/demo.ts';
 
-const PUBLIC_PATHS = ['/login', '/demo', '/api/health'];
+// /s/… are read-only share links; they check their own access (see share.ts).
+const PUBLIC_PATHS = ['/login', '/demo', '/s', '/api/health'];
 
 /** Writes the demo account may not make (everything else follows its project role). */
 function demoBlocked(path: string, method: string) {

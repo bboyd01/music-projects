@@ -7,6 +7,8 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import X from '@lucide/svelte/icons/x';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import { api, uploadWithProgress } from '#lib/api.ts';
 	import { toast } from '#lib/state/ui.svelte.ts';
 	import { player } from '#lib/state/player.svelte.ts';
@@ -80,6 +82,20 @@
 			await goto('/projects');
 			invalidateAll();
 		} else invalidateAll();
+	}
+
+	let sharing = $state(false);
+	// Re-read the link count when the share dialog closes.
+	let wasSharing = false;
+	$effect(() => {
+		if (wasSharing && !sharing) invalidateAll();
+		wasSharing = sharing;
+	});
+	async function revokeSharing() {
+		if (!confirm('Turn off every share link for this project and all of its tracks? Anyone using them loses access.')) return;
+		const r = await api<{ revoked: number }>('DELETE', `/api/share?projectId=${pid}`);
+		toast(`Turned off ${r.revoked} ${r.revoked === 1 ? 'link' : 'links'}`);
+		invalidateAll();
 	}
 
 	async function del() {
@@ -189,6 +205,21 @@
 			<p class="mt-2 text-[13px] text-fg-3">Editors can change tracks and todos. Viewers can listen and comment.</p>
 		{/if}
 	</section>
+
+	{#if canEdit}
+		<section class="card p-5">
+			<h2 class="serif mb-1 text-2xl">Sharing</h2>
+			<p class="mb-4 text-[13.5px] text-fg-3">
+				Read-only links to this project or its tracks, for people without an account.
+				{data.shareLinks ? `${data.shareLinks} active ${data.shareLinks === 1 ? 'link' : 'links'}, including links to tracks.` : 'No active links.'}
+			</p>
+			<div class="flex flex-wrap gap-2">
+				<button class="btn btn-outline" onclick={() => (sharing = true)}><Share2 size={14} /> Share project</button>
+				<button class="btn btn-danger border border-current/30" disabled={!data.shareLinks} onclick={revokeSharing}>Revoke all sharing</button>
+			</div>
+		</section>
+		<ShareDialog bind:open={sharing} kind="project" id={pid} />
+	{/if}
 
 	{#if isOwner}
 		<section class="card p-5">

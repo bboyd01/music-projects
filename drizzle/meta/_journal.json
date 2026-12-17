@@ -50,6 +50,13 @@
       "when": 1797526721072,
       "tag": "0006_demo_account",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797531273765,
+      "tag": "0007_share_links",
+      "breakpoints": true
     }
   ]
 }

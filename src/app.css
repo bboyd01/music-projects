@@ -259,6 +259,13 @@
 		background: var(--accent);
 		color: var(--on-accent);
 	}
+	.btn-secondary {
+		background: color-mix(in srgb, var(--fg) 9%, transparent);
+		color: var(--fg);
+	}
+	.btn-secondary:hover {
+		background: color-mix(in srgb, var(--fg) 14%, transparent);
+	}
 	.btn-ghost {
 		color: var(--fg-2);
 	}

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import Table from '@lucide/svelte/icons/table-2';
 	import List from '@lucide/svelte/icons/list';
 	import Kanban from '@lucide/svelte/icons/square-kanban';
@@ -34,6 +36,7 @@
 	const totalSeconds = $derived(tracks.reduce((sum, t) => sum + (t.audio?.duration ?? 0), 0));
 	let newTitle = $state('');
 	let adding = $state(false);
+	let sharing = $state(false);
 
 	const views = [
 		{ id: 'table', label: 'Table', icon: Table },
@@ -104,6 +107,7 @@
 	{/if}
 	<div class="flex-1"></div>
 	{#if canEdit}
+		<button class="btn btn-outline h-8 text-fg-2 hover:text-fg" onclick={() => (sharing = true)}><Share2 size={14} /> Share</button>
 		{#if adding}
 			<form
 				class="flex w-full gap-2 sm:w-auto"
@@ -150,3 +154,5 @@
 	<Canvas items={data.inspirations} connections={data.connections} projectId={data.project.id} {canEdit} />
 	</div>
 </section>
+
+{#if canEdit}<ShareDialog bind:open={sharing} kind="project" id={data.project.id} />{/if}
