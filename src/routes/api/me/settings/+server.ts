@@ -10,6 +10,10 @@ import { normalizeExt } from '#lib/daw.ts';
 export async function PATCH({ request, locals }) {
 	const user = requireUser(locals.user);
 	const body = await readJson(request);
+	// The shared demo account can change Appearance and Music links, not Open in DAW.
+	if (user.isDemo && ['dawEnabled', 'projectFolder', 'projectExt'].some((k) => body[k] !== undefined)) {
+		error(403, 'The demo account can’t change this');
+	}
 	const next = {
 		...user.settings,
 		...defined({

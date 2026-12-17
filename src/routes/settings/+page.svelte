@@ -22,7 +22,7 @@
 	const me = $derived(page.data.user!);
 	const statuses = $derived((page.data.statuses ?? []) as Status[]);
 	const settings = $derived(me.settings ?? {});
-	/** The shared demo account can look at its settings but not change them. */
+	/** The shared demo account can change Appearance and Music links only. */
 	const locked = $derived(me.isDemo);
 
 	let linkCopied = $state(false);
@@ -48,7 +48,6 @@
 	}
 
 	async function save(patch: Record<string, string | boolean>) {
-		if (locked) return;
 		if (patch.theme) setTheme(patch.theme as 'system');
 		if (patch.motion) setMotion(patch.motion as 'on');
 		if (patch.bgEffects) setBgEffects(patch.bgEffects as 'on');
@@ -101,14 +100,14 @@
 
 <svelte:head><title>Settings · Music Projects</title></svelte:head>
 
-{#snippet segmented(options: { value: string; label: string; icon?: typeof Monitor }[], value: string, onpick: (v: string) => void, label: string)}
+{#snippet segmented(options: { value: string; label: string; icon?: typeof Monitor }[], value: string, onpick: (v: string) => void, label: string, disabled = false)}
 	<div class="glass inline-flex flex-wrap rounded-lg p-0.5" role="radiogroup" aria-label={label}>
 		{#each options as o (o.value)}
 			<button
 				type="button"
 				role="radio"
 				aria-checked={value === o.value}
-				disabled={locked}
+				{disabled}
 				class="flex h-8 items-center gap-1.5 rounded-md px-3 text-[14px] font-medium disabled:cursor-not-allowed {value === o.value ? 'bg-hover text-fg' : 'text-fg-3 enabled:hover:text-fg-2'}"
 				onclick={() => onpick(o.value)}
 			>
@@ -136,7 +135,7 @@
 				<p class="eyebrow mb-1 text-accent">Demo account</p>
 				<h2 class="serif mb-1 text-2xl">You’re exploring the demo</h2>
 				<p class="text-[14px] text-fg-2">
-					This account is shared, so its settings are view-only. Browse the projects, play the tracks, and try comments, todos and inspirations.
+					This account is shared, so most settings are view-only. You can change Appearance and Music links. Browse the projects, play the tracks, and try comments, todos and inspirations.
 				</p>
 			</section>
 		{/if}
@@ -192,7 +191,7 @@
 			<div class="space-y-4">
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<p class="font-medium">Open Project button</p>
-					{@render segmented(onOff, settings.dawEnabled === false ? 'off' : 'on', (v) => save({ dawEnabled: v === 'on' }), 'Open Project button')}
+					{@render segmented(onOff, settings.dawEnabled === false ? 'off' : 'on', (v) => save({ dawEnabled: v === 'on' }), 'Open Project button', locked)}
 				</div>
 				{#if settings.dawEnabled !== false}
 					<div class="grid gap-3 sm:grid-cols-[1fr_9rem]">

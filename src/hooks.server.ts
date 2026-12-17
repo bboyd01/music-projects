@@ -10,7 +10,7 @@ const PUBLIC_PATHS = ['/login', '/demo', '/api/health'];
 function demoBlocked(path: string, method: string) {
 	return (
 		path === '/settings' || // profile, password and people forms
-		path.startsWith('/api/me/') || // personal settings and API tokens
+		path.startsWith('/api/me/tokens') || // API tokens (/api/me/settings limits itself)
 		path.startsWith('/api/statuses') ||
 		path.startsWith('/api/backgrounds') ||
 		/^\/api\/projects\/[^/]+\/members$/.test(path) || // sharing
@@ -52,7 +52,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	// The shared demo account works like any member of its own projects, but can't
-	// change account-level things: settings, profile, tokens, sharing, Discord.
+	// change account-level things: most settings, profile, tokens, sharing, Discord.
 	if (event.locals.user?.isDemo && !['GET', 'HEAD', 'OPTIONS'].includes(event.request.method) && demoBlocked(path, event.request.method)) {
 		return new Response(JSON.stringify({ message: 'The demo account can’t change this' }), {
 			status: 403,

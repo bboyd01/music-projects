@@ -153,6 +153,6 @@ A shared **Demo** account comes with two sample projects: *Beethoven: Symphony N
 
 - **Sharing:** Settings → Demo account → **Share Link to Demo Account** copies a secret `/demo/…` link (on phones it opens the share sheet). Opening it signs straight in; someone already signed in is asked first. Admins can make a **New link**, which stops the old one and signs out current demo visitors.
 - **What it can do:** work in its own projects like any project owner (tracks, audio, statuses, comments, todos, inspirations) and create projects.
-- **What it can't:** see anyone else's projects or the people list, change settings (they're shown read-only), edit its profile, create API tokens, share projects, set Discord webhooks, or delete projects. Its comments never go to Discord. It has no password, so it can't sign in from the login page, and it can't be added to other projects.
+- **What it can't:** see anyone else's projects or the people list, change settings other than Appearance and Music links (the rest are shown read-only), edit its profile, create API tokens, share projects, set Discord webhooks, or delete projects. Its comments never go to Discord. It has no password, so it can't sign in from the login page, and it can't be added to other projects.
 
 See [`docs/dev-plan.md`](docs/dev-plan.md) for the build plan and roadmap.
