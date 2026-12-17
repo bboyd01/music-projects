@@ -104,11 +104,11 @@ export type PillTone = { bg: string; fg: string; dot: string };
 export type PillColors = { dark: PillTone; light: PillTone };
 
 /** Opacity of the pill fill. The rest lets the glass behind show through a little. */
-export const PILL_ALPHA = 0.82;
+export const PILL_ALPHA = 0.67;
 
 const TONES = {
 	// Deep tinted fill, light tinted text: for the dark theme and over photos.
-	dark: { bgL: 0.3, bgC: 0.55, fgL: 0.88, step: 0.02 },
+	dark: { bgL: 0.18, bgC: 0.55, fgL: 0.88, step: 0.02 },
 	// Pale tinted fill, deep tinted text: for the light theme.
 	light: { bgL: 0.94, bgC: 0.45, fgL: 0.44, step: -0.02 }
 };
