@@ -3,6 +3,7 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { bootstrap } from '#lib/server/bootstrap.ts';
 import { SESSION_COOKIE, toSafeUser, validateSession } from '#lib/server/auth.ts';
 import { userForBearer } from '#lib/server/tokens.ts';
+import { readDemoPrefs } from '#lib/server/demo.ts';
 
 const PUBLIC_PATHS = ['/login', '/demo', '/api/health'];
 
@@ -25,6 +26,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const user = validateSession(token);
 	event.locals.user = user ? toSafeUser(user) : null;
 	event.locals.authVia = user ? 'session' : null;
+	// Demo visitors' own Appearance and Music links choices (never saved to the shared account).
+	if (event.locals.user?.isDemo) event.locals.user.settings = { ...readDemoPrefs(event.cookies) };
 
 	const path = event.url.pathname;
 

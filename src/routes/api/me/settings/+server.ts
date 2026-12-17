@@ -5,9 +5,10 @@ import { requireUser } from '#lib/server/access.ts';
 import { error } from '@sveltejs/kit';
 import { oneOf, optBool, optStr, readJson } from '#lib/server/http.ts';
 import { normalizeExt } from '#lib/daw.ts';
+import { writeDemoPrefs } from '#lib/server/demo.ts';
 
 /** Appearance & preference settings — applied instantly from the client. */
-export async function PATCH({ request, locals }) {
+export async function PATCH({ request, locals, cookies, url }) {
 	const user = requireUser(locals.user);
 	const body = await readJson(request);
 	// The shared demo account can change Appearance and Music links, not Open in DAW.
@@ -27,6 +28,11 @@ export async function PATCH({ request, locals }) {
 			projectExt: projectExt(body.projectExt)
 		})
 	};
+	if (user.isDemo) {
+		// Kept for this visitor's browser session only; the shared account is untouched.
+		writeDemoPrefs(cookies, next, url.protocol === 'https:');
+		return json({ settings: next });
+	}
 	db.update(schema.users).set({ settings: next }).where(eq(schema.users.id, user.id)).run();
 	return json({ settings: next });
 }

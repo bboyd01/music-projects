@@ -135,7 +135,7 @@
 				<p class="eyebrow mb-1 text-accent">Demo account</p>
 				<h2 class="serif mb-1 text-2xl">You’re exploring the demo</h2>
 				<p class="text-[14px] text-fg-2">
-					This account is shared, so most settings are view-only. You can change Appearance and Music links. Browse the projects, play the tracks, and try comments, todos and inspirations.
+					This account is shared, so most settings are view-only. You can change Appearance and Music links; your choices last until you close the browser and don’t affect anyone else. Browse the projects, play the tracks, and try comments, todos and inspirations.
 				</p>
 			</section>
 		{/if}

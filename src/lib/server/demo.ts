@@ -2,7 +2,8 @@ import { asc, eq } from 'drizzle-orm';
 import { db, schema } from './db';
 import { config } from './config';
 import { newId, newToken } from './id';
-import type { InspirationData } from './db/schema';
+import type { Cookies } from '@sveltejs/kit';
+import type { InspirationData, UserSettings } from './db/schema';
 
 /**
  * The demo account: one shared account, opened from a secret link
@@ -53,6 +54,44 @@ export function isDemoLinkToken(token: string) {
 	return diff === 0;
 }
 
+// ── Per-visitor settings ────────────────────────────────────────────────────
+// Everyone shares the demo account, so its Appearance and Music links choices
+// live in a browser-session cookie instead of the account: they last until the
+// visitor closes the browser and never affect anyone else.
+
+const PREFS_COOKIE = 'mp_demo_prefs';
+const DEMO_PREFS = {
+	theme: ['system', 'dark', 'light'],
+	motion: ['on', 'mobile-off', 'off'],
+	bgEffects: ['on', 'mobile-off', 'off'],
+	musicService: ['apple', 'spotify'],
+	timeline: ['line', 'waveform']
+} as const;
+export const DEMO_PREF_KEYS = Object.keys(DEMO_PREFS) as (keyof typeof DEMO_PREFS)[];
+
+function cleanPrefs(raw: unknown): Partial<UserSettings> {
+	const out: Record<string, string> = {};
+	if (!raw || typeof raw !== 'object') return out;
+	for (const key of DEMO_PREF_KEYS) {
+		const v = (raw as Record<string, unknown>)[key];
+		if ((DEMO_PREFS[key] as readonly unknown[]).includes(v)) out[key] = v as string;
+	}
+	return out as Partial<UserSettings>;
+}
+
+export function readDemoPrefs(cookies: Cookies): Partial<UserSettings> {
+	try {
+		return cleanPrefs(JSON.parse(cookies.get(PREFS_COOKIE) ?? '{}'));
+	} catch {
+		return {};
+	}
+}
+
+export function writeDemoPrefs(cookies: Cookies, prefs: Partial<UserSettings>, secure: boolean) {
+	// No expiry: a session cookie, gone when the browser closes.
+	cookies.set(PREFS_COOKIE, JSON.stringify(cleanPrefs(prefs)), { path: '/', httpOnly: true, sameSite: 'lax', secure });
+}
+
 /** Projects owned by the demo account never notify Discord. */
 export function isDemoProject(projectId: string) {
 	const row = db
@@ -68,6 +107,10 @@ export function isDemoProject(projectId: string) {
 export function syncDemo() {
 	if (!config.demoAccount) return;
 	let user = demoUser();
+	// Settings never stay on the shared account (each visitor keeps their own in a cookie).
+	if (user && Object.keys(user.settings ?? {}).length) {
+		db.update(schema.users).set({ settings: {} }).where(eq(schema.users.id, user.id)).run();
+	}
 	if (!user) {
 		const taken = db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.username, 'demo')).get();
 		user = {
