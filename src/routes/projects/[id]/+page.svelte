@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareIcon from '#lib/components/ShareIcon.svelte';
 	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import Table from '@lucide/svelte/icons/table-2';
 	import List from '@lucide/svelte/icons/list';
@@ -107,7 +107,7 @@
 	{/if}
 	<div class="flex-1"></div>
 	{#if canEdit}
-		<button class="btn btn-outline h-8 text-fg-2 hover:text-fg" onclick={() => (sharing = true)}><Share2 size={14} /> Share</button>
+		<button class="btn btn-outline h-8 text-fg-2 hover:text-fg" onclick={() => (sharing = true)}><ShareIcon size={14} /> Share</button>
 		{#if adding}
 			<form
 				class="flex w-full gap-2 sm:w-auto"

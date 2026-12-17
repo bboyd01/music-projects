@@ -7,7 +7,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import X from '@lucide/svelte/icons/x';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
-	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareIcon from '#lib/components/ShareIcon.svelte';
 	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import { api, uploadWithProgress } from '#lib/api.ts';
 	import { toast } from '#lib/state/ui.svelte.ts';
@@ -207,7 +207,7 @@
 				Read-only links to this project or its tracks, for people without an account. Revoking turns off every link made so far, including links to tracks.
 			</p>
 			<div class="flex flex-wrap gap-2">
-				<button class="btn btn-outline" onclick={() => (sharing = true)}><Share2 size={14} /> Share project</button>
+				<button class="btn btn-outline" onclick={() => (sharing = true)}><ShareIcon size={14} /> Share project</button>
 				<button class="btn btn-danger border border-current/30" onclick={revokeSharing}>Revoke all sharing</button>
 			</div>
 		</section>

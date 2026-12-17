@@ -8,7 +8,7 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LogOut from '@lucide/svelte/icons/log-out';
-	import Share2 from '@lucide/svelte/icons/share-2';
+	import ShareIcon from '#lib/components/ShareIcon.svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import { api } from '#lib/api.ts';
 	import { normalizeExt, projectPath } from '#lib/daw.ts';
@@ -253,7 +253,7 @@
 				</p>
 				<div class="flex flex-wrap items-center gap-2">
 					<button class="btn btn-primary" onclick={shareDemoLink}>
-						{#if linkCopied}<Check size={15} /> Link copied{:else}<Share2 size={15} /> Share Link to Demo Account{/if}
+						{#if linkCopied}<Check size={15} /> Link copied{:else}<ShareIcon size={15} /> Share Link to Demo Account{/if}
 					</button>
 					{#if me.isAdmin}
 						<form
