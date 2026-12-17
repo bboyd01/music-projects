@@ -17,12 +17,15 @@
 		tracks,
 		projectId,
 		canEdit,
-		onpatch
+		onpatch,
+		trackHref = (id: string) => `/projects/${projectId}/tracks/${id}`
 	}: {
 		tracks: TrackRow[];
 		projectId: string;
 		canEdit: boolean;
 		onpatch: (id: string, patch: Record<string, unknown>) => void;
+		/** Where a card opens (shared pages use their own track URLs). */
+		trackHref?: (id: string) => string;
 	} = $props();
 
 	const statuses = $derived(((page.data.statuses ?? []) as Status[]).filter((s) => s.scope === 'track'));
@@ -78,7 +81,7 @@
 			<div class="flex min-h-16 flex-col gap-2 px-2 pb-2">
 				{#each col.tracks as t (t.id)}
 					<a
-						href="/projects/{projectId}/tracks/{t.id}"
+						href={trackHref(t.id)}
 						class="board-card block rounded-xl p-3"
 						class:dragging={dragId === t.id}
 						draggable={canEdit}

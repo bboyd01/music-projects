@@ -5,6 +5,8 @@ import { sha256Words } from './pow';
  *
  *   /s/<t|p>.<id>.<sections>.<fingerprint>
  *
+ * <sections> is a bit set of the chosen sections, as two hex digits.
+ *
  * The fingerprint hashes the project's secret share key (plus the track's, for
  * a track) with the id and the chosen sections. Recipients never see the keys,
  * so they can't make a link that shows more. Revoking gives the project or
@@ -12,18 +14,21 @@ import { sha256Words } from './pow';
  * its project's key, so revoking a project revokes its tracks too.
  */
 
-export const SHARE_SECTIONS = ['audio', 'description', 'todos', 'comments', 'inspirations'] as const;
+export const SHARE_SECTIONS = ['audio', 'description', 'todos', 'comments', 'inspirations', 'status'] as const;
 export type ShareSection = (typeof SHARE_SECTIONS)[number];
 export type ShareOptions = Record<ShareSection, boolean>;
 export type ShareKind = 't' | 'p';
 
 export function encodeOptions(o: ShareOptions): string {
-	return SHARE_SECTIONS.reduce((n, k, i) => (o[k] ? n | (1 << i) : n), 0).toString(36);
+	return SHARE_SECTIONS.reduce((n, k, i) => (o[k] ? n | (1 << i) : n), 0)
+		.toString(16)
+		.padStart(2, '0');
 }
 
 export function decodeOptions(s: string): ShareOptions | null {
-	if (!/^[0-9a-v]$/.test(s)) return null;
-	const n = parseInt(s, 36);
+	if (!/^[0-9a-f]{2}$/.test(s)) return null;
+	const n = parseInt(s, 16);
+	if (n >= 1 << SHARE_SECTIONS.length) return null;
 	if (!n) return null; // at least one section
 	return Object.fromEntries(SHARE_SECTIONS.map((k, i) => [k, !!(n & (1 << i))])) as ShareOptions;
 }
@@ -50,7 +55,7 @@ export function shareToken(keys: { project: string; track?: string | null }, kin
 }
 
 export function parseShareToken(token: string) {
-	const m = /^([tp])\.([0-9a-z]{1,32})\.([0-9a-v])\.([A-Za-z0-9_-]{22})$/.exec(token);
+	const m = /^([tp])\.([0-9a-z]{1,32})\.([0-9a-f]{2})\.([A-Za-z0-9_-]{22})$/.exec(token);
 	if (!m) return null;
 	const options = decodeOptions(m[3]);
 	return options ? { kind: m[1] as ShareKind, id: m[2], sections: m[3], fingerprint: m[4], options } : null;

@@ -7,22 +7,31 @@ const opts = (on: string[]): ShareOptions => Object.fromEntries(SHARE_SECTIONS.m
 
 describe('share links', () => {
 	test('every combination of sections survives the round trip', () => {
-		for (let n = 1; n < 32; n++) {
+		for (let n = 1; n < 64; n++) {
 			const o = opts(SHARE_SECTIONS.filter((_, i) => n & (1 << i)));
 			expect(decodeOptions(encodeOptions(o))).toEqual(o);
 		}
 	});
 
 	test('nothing chosen, or junk, is not a valid link', () => {
-		expect(decodeOptions('0')).toBeNull();
-		expect(decodeOptions('w')).toBeNull();
-		expect(parseShareToken('t.abc.1.short')).toBeNull();
-		expect(parseShareToken('x.abc.1.' + 'A'.repeat(22))).toBeNull();
+		expect(decodeOptions('00')).toBeNull();
+		expect(decodeOptions('40')).toBeNull(); // no seventh section
+		expect(decodeOptions('1')).toBeNull(); // single-digit (older) format
+		expect(decodeOptions('zz')).toBeNull();
+		expect(parseShareToken('t.abc.01.short')).toBeNull();
+		expect(parseShareToken('x.abc.01.' + 'A'.repeat(22))).toBeNull();
 	});
 
 	test('fingerprint is the first 128 bits of SHA-256, base64url', () => {
 		const expected = createHash('sha256').update(`${keys.project}:${keys.track}:t:abc123:v`).digest().subarray(0, 16).toString('base64url');
 		expect(fingerprint(keys, 't', 'abc123', 'v')).toBe(expected);
+	});
+
+	test('status is one of the choices', () => {
+		const t = parseShareToken(shareToken(keys, 'p', 'abc123', opts(['status'])))!;
+		expect(t.sections).toBe('20');
+		expect(t.options.status).toBe(true);
+		expect(t.options.audio).toBe(false);
 	});
 
 	test('a link parses back to what was chosen', () => {
@@ -32,7 +41,7 @@ describe('share links', () => {
 
 	test('changing the sections in a link breaks its fingerprint', () => {
 		const t = parseShareToken(shareToken({ project: keys.project }, 'p', 'abc123', opts(['audio'])))!;
-		expect(fingerprint({ project: keys.project }, 'p', 'abc123', 'v')).not.toBe(t.fingerprint);
+		expect(fingerprint({ project: keys.project }, 'p', 'abc123', '3f')).not.toBe(t.fingerprint);
 		expect(fingerprint({ project: keys.project }, 'p', 'abc123', t.sections)).toBe(t.fingerprint);
 	});
 

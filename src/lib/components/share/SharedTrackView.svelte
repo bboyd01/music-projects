@@ -2,6 +2,7 @@
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Headphones from '@lucide/svelte/icons/headphones';
 	import IconPicker from '../IconPicker.svelte';
+	import StatusSelect from '../StatusSelect.svelte';
 	import TrackAudio from '../tracks/TrackAudio.svelte';
 	import CommentsPanel from '../comments/CommentsPanel.svelte';
 	import TodosPanel from '../todos/TodosPanel.svelte';
@@ -37,6 +38,9 @@
 			<IconPicker value={t.icon} disabled onchange={noop} />
 			<div class="min-w-0 flex-1">
 				<h1 class="serif text-3xl leading-tight sm:text-4xl">{t.title}</h1>
+				{#if view.options.status}
+					<div class="mt-2.5 flex flex-wrap items-center gap-2"><StatusSelect scope="track" value={t.statusId} disabled onchange={noop} /></div>
+				{/if}
 			</div>
 			{#if view.options.audio}
 				<button class="btn btn-accent hidden sm:inline-flex" disabled={!view.audio} title={view.audio ? 'Open the fullscreen player' : 'No audio yet'} onclick={listen}>

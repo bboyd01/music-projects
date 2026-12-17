@@ -53,7 +53,7 @@ function sharedComments(trackId: string): CommentView[] {
 	return trackComments(trackId).map((c) => ({ ...c, author: { id: '', name: c.author.name, username: c.author.username }, hasTodo: false }));
 }
 
-const blankRow = { statusId: null, startDate: null, dueDate: null } as const;
+const blankDates = { startDate: null, dueDate: null } as const;
 
 /** Data for a shared track page, in the same shapes the app's track page components use. */
 export function sharedTrack(link: ShareLink, token: string, trackId: string) {
@@ -75,7 +75,7 @@ export function sharedTrack(link: ShareLink, token: string, trackId: string) {
 		projectName: project.name,
 		/** Project links can go back to the track list. */
 		backHref: link.trackId ? null : base,
-		track: { id: track.id, title: track.title, icon: track.icon },
+		track: { id: track.id, title: track.title, icon: track.icon, statusId: o.status ? track.statusId : null },
 		audio: a ? { filename: a.filename, duration: a.duration, size: a.size, uploadedAt: a.uploadedAt } : null,
 		description: o.description ? track.description : null,
 		checklists: o.todos ? trackChecklists(track.id) : null,
@@ -91,6 +91,7 @@ export function sharedProject(link: ShareLink, token: string) {
 	const project = db.select().from(schema.projects).where(eq(schema.projects.id, link.projectId)).get()!;
 	const o = link.options;
 	const fields: TrackFieldId[] = [];
+	if (o.status) fields.push('status');
 	if (o.audio) fields.push('audio');
 	if (o.comments) fields.push('comments');
 	if (o.todos) fields.push('todos');
@@ -105,7 +106,8 @@ export function sharedProject(link: ShareLink, token: string) {
 		tracks: listTracks(project.id).map(
 			(t): TrackRow => ({
 				...t,
-				...blankRow,
+				...blankDates,
+				statusId: o.status ? t.statusId : null,
 				audio: o.audio ? t.audio : null,
 				description: o.description ? t.description : '',
 				commentCount: o.comments ? t.commentCount : 0,

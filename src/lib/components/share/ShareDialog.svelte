@@ -23,12 +23,13 @@
 
 	const sections = [
 		{ key: 'audio', label: 'Audio' },
+		{ key: 'status', label: 'Status' },
 		{ key: 'description', label: 'Description' },
 		{ key: 'todos', label: 'Todo' },
 		{ key: 'comments', label: 'Comments' },
 		{ key: 'inspirations', label: 'Inspirations' }
 	] as const;
-	const all = (): ShareOptions => ({ audio: true, description: true, todos: true, comments: true, inspirations: true });
+	const all = (): ShareOptions => ({ audio: true, status: true, description: true, todos: true, comments: true, inspirations: true });
 
 	let chosen = $state<ShareOptions>(all());
 	let fallbackUrl = $state('');

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import Table from '@lucide/svelte/icons/table-2';
 	import List from '@lucide/svelte/icons/list';
+	import Kanban from '@lucide/svelte/icons/square-kanban';
 	import Music from '@lucide/svelte/icons/music';
 	import TableView from '../tracks/TableView.svelte';
 	import ListView from '../tracks/ListView.svelte';
+	import BoardView from '../tracks/BoardView.svelte';
 	import Canvas from '../inspirations/Canvas.svelte';
 	import { formatTime } from '#lib/time.ts';
 	import type { SharedProject } from '#lib/server/share-view.ts';
@@ -11,11 +13,14 @@
 	/** The app's project page, read-only, with only the columns and sections the sharer chose. */
 	let { view }: { view: SharedProject } = $props();
 
-	const views = [
+	// Board groups by status, so it's offered only when status is shared.
+	type Mode = 'table' | 'list' | 'board';
+	const views = $derived<{ id: Mode; label: string; icon: typeof Table }[]>([
 		{ id: 'table', label: 'Table', icon: Table },
-		{ id: 'list', label: 'List', icon: List }
-	] as const;
-	let mode = $state<'table' | 'list'>('table');
+		{ id: 'list', label: 'List', icon: List },
+		...(view.options.status ? [{ id: 'board' as const, label: 'Board', icon: Kanban }] : [])
+	]);
+	let mode = $state<Mode>('table');
 	const totalSeconds = $derived(view.tracks.reduce((sum, t) => sum + (t.audio?.duration ?? 0), 0));
 	const href = (id: string) => `${view.base}/t/${id}`;
 	const noop = () => {};
@@ -62,8 +67,10 @@
 			</div>
 		{:else if mode === 'table'}
 			<TableView tracks={view.tracks} projectId={view.project.id} fields={view.fields} canEdit={false} onpatch={noop} onreorder={noop} trackHref={href} />
-		{:else}
+		{:else if mode === 'list'}
 			<ListView tracks={view.tracks} projectId={view.project.id} fields={view.fields} canEdit={false} onpatch={noop} trackHref={href} />
+		{:else}
+			<BoardView tracks={view.tracks} projectId={view.project.id} canEdit={false} onpatch={noop} trackHref={href} />
 		{/if}
 	</section>
 
