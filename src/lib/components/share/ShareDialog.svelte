@@ -1,18 +1,24 @@
 <script lang="ts">
+	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import Link from '@lucide/svelte/icons/link';
 	import Modal from '../Modal.svelte';
 	import { api } from '#lib/api.ts';
 	import { toast } from '#lib/state/ui.svelte.ts';
+	import { shareToken, type ShareOptions } from '#lib/share-link.ts';
 
 	let {
 		open = $bindable(false),
 		kind,
-		id
+		id,
+		keys
 	}: {
 		open?: boolean;
 		kind: 'track' | 'project';
 		/** The track's or project's id. */
 		id: string;
+		/** Share keys from the page data (editors only). */
+		keys: { project: string; track?: string | null };
 	} = $props();
 
 	const sections = [
@@ -22,60 +28,39 @@
 		{ key: 'comments', label: 'Comments' },
 		{ key: 'inspirations', label: 'Inspirations' }
 	] as const;
-	type Key = (typeof sections)[number]['key'];
+	const all = (): ShareOptions => ({ audio: true, description: true, todos: true, comments: true, inspirations: true });
 
-	let chosen = $state<Record<Key, boolean>>({ audio: true, description: true, todos: true, comments: true, inspirations: true });
-	let busy = $state(false);
+	let chosen = $state<ShareOptions>(all());
 	let fallbackUrl = $state('');
-	let active = $state<number | null>(null);
-
-	const query = $derived(kind === 'track' ? `trackId=${id}` : `projectId=${id}`);
 	const any = $derived(Object.values(chosen).some(Boolean));
 
-	// Fresh dialog each time: everything checked, and the current link count.
+	// Fresh dialog each time: everything checked.
 	$effect(() => {
 		if (!open) return;
-		chosen = { audio: true, description: true, todos: true, comments: true, inspirations: true };
+		chosen = all();
 		fallbackUrl = '';
-		active = null;
-		api<{ count: number }>('GET', `/api/share?${query}`, undefined, { quiet: true }).then(
-			(r) => (active = r.count),
-			() => {}
-		);
 	});
 
 	async function copyLink() {
-		busy = true;
-		const body = { [kind === 'track' ? 'trackId' : 'projectId']: id, options: chosen };
-		const link = api<{ url: string }>('POST', '/api/share', body).then((r) => r.url);
+		// Built right here from the share keys; the server checks it when the link is opened.
+		const url = `${page.url.origin}/s/${shareToken(keys, kind === 'track' ? 't' : 'p', id, chosen)}`;
 		try {
-			// Safari only allows clipboard writes started by the click itself, so hand it the pending link.
-			if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-				await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then((u) => new Blob([u], { type: 'text/plain' })) })]);
-			} else {
-				await navigator.clipboard.writeText(await link);
-			}
+			await navigator.clipboard.writeText(url);
 			toast('Link copied!');
 			open = false;
 		} catch {
-			// Link made but the clipboard refused (or the request failed, already toasted).
-			const url = await link.catch(() => '');
-			if (url) {
-				fallbackUrl = url;
-				toast('Couldn’t copy automatically. Copy the link below.');
-			}
-		} finally {
-			busy = false;
+			fallbackUrl = url;
+			toast('Couldn’t copy automatically. Copy the link below.');
 		}
 	}
 
 	async function revokeAll() {
 		const what = kind === 'track' ? 'this track' : 'this project and all of its tracks';
 		if (!confirm(`Turn off every share link for ${what}? Anyone using them loses access.`)) return;
-		const r = await api<{ revoked: number }>('DELETE', `/api/share?${query}`);
-		active = 0;
+		await api('PATCH', kind === 'track' ? `/api/tracks/${id}` : `/api/projects/${id}`, { revokeSharing: true });
 		fallbackUrl = '';
-		toast(r.revoked ? `Turned off ${r.revoked} ${r.revoked === 1 ? 'link' : 'links'}` : 'No links to turn off');
+		toast('Sharing revoked. Earlier links no longer work.');
+		await invalidateAll(); // new keys for any new links
 	}
 </script>
 
@@ -95,27 +80,20 @@
 		</div>
 	</fieldset>
 	{#if fallbackUrl}
-		<input
-			class="input mt-4 font-mono text-[13px]"
-			readonly
-			value={fallbackUrl}
-			aria-label="Share link"
-			onfocus={(e) => e.currentTarget.select()}
-		/>
+		<input class="input mt-4 font-mono text-[13px]" readonly value={fallbackUrl} aria-label="Share link" onfocus={(e) => e.currentTarget.select()} />
 	{/if}
 
 	{#snippet footer()}
 		<div class="flex w-full flex-col gap-3">
 			<div class="flex justify-end gap-2">
 				<button type="button" class="btn btn-ghost" onclick={() => (open = false)}>Cancel</button>
-				<button type="button" class="btn btn-primary" disabled={busy || !any} onclick={copyLink}><Link size={15} /> {busy ? 'Copying…' : 'Copy Link'}</button>
+				<button type="button" class="btn btn-primary" disabled={!any} onclick={copyLink}><Link size={15} /> Copy Link</button>
 			</div>
 			<div class="flex items-center justify-between gap-3 border-t border-line pt-3">
 				<p class="text-[13px] text-fg-3">
-					{#if active === null}&nbsp;{:else if active === 0}No active links{:else}{active} active {active === 1 ? 'link' : 'links'}{/if}
-					{#if kind === 'project' && active}<span class="block">Includes links to its tracks</span>{/if}
+					{kind === 'track' ? 'Turns off every link to this track.' : 'Turns off every link to this project and its tracks.'}
 				</p>
-				<button type="button" class="btn btn-danger h-8 px-2.5 text-[13.5px]" disabled={!active} onclick={revokeAll}>Revoke all sharing</button>
+				<button type="button" class="btn btn-danger h-8 shrink-0 px-2.5 text-[13.5px]" onclick={revokeAll}>Revoke all sharing</button>
 			</div>
 		</div>
 	{/snippet}

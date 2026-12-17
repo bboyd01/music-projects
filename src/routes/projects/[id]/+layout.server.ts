@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db, schema } from '#lib/server/db/index.ts';
 import { requireProjectAccess } from '#lib/server/access.ts';
 import { projectBackdrop, projectMembers } from '#lib/server/queries.ts';
+import { shareKeys } from '#lib/server/share.ts';
 
 export function load({ params, locals }) {
 	const { role } = requireProjectAccess(locals.user, params.id, 'viewer');
@@ -20,6 +21,8 @@ export function load({ params, locals }) {
 		},
 		role,
 		backdrop: projectBackdrop(project),
-		members: projectMembers(project.id)
+		members: projectMembers(project.id),
+		/** For building share links in the browser (editors and owners only). */
+		shareKeys: role === 'viewer' ? null : shareKeys(project.id)
 	};
 }

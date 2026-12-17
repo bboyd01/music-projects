@@ -155,4 +155,4 @@
 	</div>
 </section>
 
-{#if canEdit}<ShareDialog bind:open={sharing} kind="project" id={data.project.id} />{/if}
+{#if data.shareKeys}<ShareDialog bind:open={sharing} kind="project" id={data.project.id} keys={data.shareKeys} />{/if}

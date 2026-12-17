@@ -6,12 +6,15 @@ import { requireProjectAccess } from '#lib/server/access.ts';
 import { defined, nullableStr, optStr, readJson } from '#lib/server/http.ts';
 import { deleteImage } from '#lib/server/images.ts';
 import { audioPath } from '#lib/server/audio.ts';
+import { revokeSharing } from '#lib/server/share.ts';
 
 export async function PATCH({ params, request, locals }) {
 	const body = await readJson(request);
 	const needsOwner = body.discordWebhookUrl !== undefined;
 	const { user } = requireProjectAccess(locals.user, params.id, needsOwner ? 'owner' : 'editor');
 	if (needsOwner && user.isDemo) error(403, 'The demo account can’t change Discord settings');
+	// Turn off every share link to this project and its tracks.
+	if (body.revokeSharing === true) revokeSharing('project', params.id);
 
 	const statusId = nullableStr(body.statusId, 'Status');
 	if (statusId) {

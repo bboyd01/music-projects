@@ -177,4 +177,4 @@
 	<InspirationList items={d.inspirations} projectId={t.projectId} trackId={t.id} {canEdit} onchange={refresh} />
 </section>
 
-{#if canEdit}<ShareDialog bind:open={sharing} kind="track" id={t.id} />{/if}
+{#if data.shareKeys}<ShareDialog bind:open={sharing} kind="track" id={t.id} keys={data.shareKeys} />{/if}

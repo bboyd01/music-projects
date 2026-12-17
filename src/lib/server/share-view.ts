@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { db, schema } from './db';
 import { fallbackForProject } from './backgrounds';
 import { listConnections, listInspirations, listTracks, projectBackdrop, trackChecklists, trackComments, type InspirationView } from './queries';
-import type { ShareLink } from './db/schema';
+import type { ShareLink } from './share';
 
 /**
  * What a share link shows. Every section is left out entirely (not just hidden)

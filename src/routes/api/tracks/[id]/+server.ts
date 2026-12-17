@@ -5,10 +5,13 @@ import { requireTrackAccess } from '#lib/server/access.ts';
 import { defined, nullableStr, optDate, optStr, readJson } from '#lib/server/http.ts';
 import { deleteAudio } from '#lib/server/audio.ts';
 import { deleteImage } from '#lib/server/images.ts';
+import { revokeSharing } from '#lib/server/share.ts';
 
 export async function PATCH({ params, request, locals }) {
 	requireTrackAccess(locals.user, params.id, 'editor');
 	const body = await readJson(request);
+	// Turn off every share link to this track.
+	if (body.revokeSharing === true) revokeSharing('track', params.id);
 	const statusId = nullableStr(body.statusId, 'Status');
 	if (statusId) {
 		const s = db.select().from(schema.statuses).where(eq(schema.statuses.id, statusId)).get();
