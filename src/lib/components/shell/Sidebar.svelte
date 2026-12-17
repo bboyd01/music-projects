@@ -53,7 +53,7 @@
 		</span>
 		<div class="min-w-0 flex-1 leading-tight">
 			<p class="truncate text-[14px]">{page.data.user?.name}</p>
-			<p class="truncate text-[12px] text-fg-3">@{page.data.user?.username}</p>
+			<p class="truncate text-[12px] text-fg-3">{page.data.user?.isDemo ? 'Demo account' : `@${page.data.user?.username}`}</p>
 		</div>
 		<form method="POST" action="/logout">
 			<button class="icon-btn size-8" aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>

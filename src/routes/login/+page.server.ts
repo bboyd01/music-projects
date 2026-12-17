@@ -5,7 +5,7 @@ import { createSession, hashPassword, verifyPassword } from '#lib/server/auth.ts
 
 export function load({ locals }) {
 	if (locals.user) redirect(303, '/projects');
-	const [{ n }] = db.select({ n: count() }).from(schema.users).where(eq(schema.users.readOnly, false)).all();
+	const [{ n }] = db.select({ n: count() }).from(schema.users).where(eq(schema.users.isDemo, false)).all();
 	return { noUsers: n === 0 };
 }
 

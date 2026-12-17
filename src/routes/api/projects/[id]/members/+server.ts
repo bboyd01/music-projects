@@ -11,18 +11,19 @@ export async function POST({ params, request, locals }) {
 	requireProjectAccess(locals.user, params.id, 'owner');
 	const body = await readJson(request);
 	const role = oneOf(body.role, 'Role', ROLES) ?? 'editor';
-	let u: { id: string } | undefined;
+	let u: { id: string; isDemo: boolean } | undefined;
 	if (body.userId !== undefined) {
-		u = db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.id, str(body.userId, 'User'))).get();
+		u = db.select({ id: schema.users.id, isDemo: schema.users.isDemo }).from(schema.users).where(eq(schema.users.id, str(body.userId, 'User'))).get();
 	} else {
 		const handle = str(body.handle, 'Username or email', { min: 1, max: 200 }).toLowerCase().replace(/^@/, '');
 		u = db
-			.select({ id: schema.users.id })
+			.select({ id: schema.users.id, isDemo: schema.users.isDemo })
 			.from(schema.users)
 			.where(or(eq(schema.users.username, handle), eq(schema.users.email, handle)))
 			.get();
 	}
 	if (!u) error(404, 'No account with that username or email. An admin can create one in Settings.');
+	if (u.isDemo) error(400, 'The demo account can’t be added to projects');
 	const userId = u.id;
 	db.transaction((tx) => {
 		tx.insert(schema.projectMembers)

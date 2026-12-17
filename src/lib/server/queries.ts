@@ -33,21 +33,13 @@ export function projectBackdrop(project: schema.Project): Backdrop {
 }
 
 export function listProjects(userId: string) {
-	const readOnly = !!db.select({ r: schema.users.readOnly }).from(schema.users).where(eq(schema.users.id, userId)).get()?.r;
-	const rows = readOnly
-		? db
-				.select({ project: schema.projects })
-				.from(schema.projects)
-				.orderBy(desc(schema.projects.createdAt))
-				.all()
-				.map((r) => ({ project: r.project, role: 'viewer' as const }))
-		: db
-				.select({ project: schema.projects, role: schema.projectMembers.role })
-				.from(schema.projectMembers)
-				.innerJoin(schema.projects, eq(schema.projects.id, schema.projectMembers.projectId))
-				.where(eq(schema.projectMembers.userId, userId))
-				.orderBy(desc(schema.projects.createdAt))
-				.all();
+	const rows = db
+		.select({ project: schema.projects, role: schema.projectMembers.role })
+		.from(schema.projectMembers)
+		.innerJoin(schema.projects, eq(schema.projects.id, schema.projectMembers.projectId))
+		.where(eq(schema.projectMembers.userId, userId))
+		.orderBy(desc(schema.projects.createdAt))
+		.all();
 	const ids = rows.map((r) => r.project.id);
 	const counts = ids.length
 		? db

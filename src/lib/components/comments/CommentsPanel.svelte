@@ -41,8 +41,7 @@
 
 	const isPlaying = $derived(player.current?.id === trackId);
 	const me = $derived(page.data.user);
-	const readOnly = $derived(!!me?.readOnly);
-	const canEdit = $derived(role !== 'viewer' && !readOnly);
+	const canEdit = $derived(role !== 'viewer');
 	// Oldest first, newest at the bottom next to the input (like a chat).
 	// Server sends newest first; reversing keeps a stable order even for same-millisecond ties.
 	const ordered = $derived([...comments].reverse());
@@ -107,7 +106,7 @@
 	}
 	$effect(() => () => clearTimeout(disarm));
 
-	const canResolve = (c: CommentView) => !readOnly && (role !== 'viewer' || c.author.id === me?.id);
+	const canResolve = (c: CommentView) => (role !== 'viewer' || c.author.id === me?.id);
 </script>
 
 <div class="flex min-h-0 flex-col">
@@ -157,7 +156,7 @@
 								</button>
 							{/if}
 						</div>
-						{#if !readOnly && (c.author.id === me?.id || role === 'owner')}
+						{#if c.author.id === me?.id || role === 'owner'}
 							{@const isArmed = armed === c.id}
 							<button
 								type="button"
@@ -181,25 +180,23 @@
 		{/each}
 	</div>
 
-	{#if !readOnly}
-		<div class="mt-3 border-t border-line pt-3">
-			<MentionInput bind:value={body} {members} rows={2} onsubmit={post} />
-			<div class="mt-2 flex items-center gap-2">
-				{#if isPlaying}
-					<button
-						type="button"
-						class="chip {atPlayhead ? '!bg-accent-soft !text-accent' : ''}"
-						aria-pressed={atPlayhead}
-						onclick={() => (atPlayhead = !atPlayhead)}
-					>
-						<MessageSquareDot size={13} />
-						{atPlayhead ? `At ${formatTime(commentTimestamp(player.time))}` : 'At playhead'}
-					</button>
-				{/if}
-				<button class="btn btn-primary ml-auto h-8" disabled={!body.trim() || busy} onclick={post}>Comment</button>
-			</div>
+	<div class="mt-3 border-t border-line pt-3">
+		<MentionInput bind:value={body} {members} rows={2} onsubmit={post} />
+		<div class="mt-2 flex items-center gap-2">
+			{#if isPlaying}
+				<button
+					type="button"
+					class="chip {atPlayhead ? '!bg-accent-soft !text-accent' : ''}"
+					aria-pressed={atPlayhead}
+					onclick={() => (atPlayhead = !atPlayhead)}
+				>
+					<MessageSquareDot size={13} />
+					{atPlayhead ? `At ${formatTime(commentTimestamp(player.time))}` : 'At playhead'}
+				</button>
+			{/if}
+			<button class="btn btn-primary ml-auto h-8" disabled={!body.trim() || busy} onclick={post}>Comment</button>
 		</div>
-	{/if}
+	</div>
 </div>
 
 <style>

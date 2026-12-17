@@ -10,7 +10,7 @@ A self-hosted workspace for music composition projects: tracks, sketches, creati
 - **Todos**: multiple checklists per track, optional timestamps, sort by added order or timestamp
 - **Inspirations**: each project has a canvas where you drag, drop and resize text, images and songs, and connect items with lines (plain, dotted, arrow, two-way). Each track has its own separate list. Search songs as you type, or paste an Apple Music / Spotify link
 - **Discord**: new comments are posted to a channel webhook, and @mentioned people are pinged
-- **Accounts**: sign in with email or username; admin-managed users; per-project sharing (owner / editor / viewer); optional read-only `test` account
+- **Accounts**: sign in with email or username; admin-managed users; per-project sharing (owner / editor / viewer); a shareable demo account with sample projects
 - **Dark & light themes**, subtle animations (≤130ms) with an option to turn them off on mobile
 
 ## Deploy with Coolify
@@ -27,7 +27,7 @@ A self-hosted workspace for music composition projects: tracks, sketches, creati
    | `ADMIN_NAME` | no | Display name for the first admin (default `Admin`). |
    | `DISCORD_WEBHOOK_URL` | no | Fallback webhook for projects that don't set their own. |
    | `MAX_AUDIO_MB` | no | Largest audio upload, in MB (default `500`). |
-   | `INCLUDE_TEST_USER` | no | Read-only demo account `test` / `test` that can view (not change) every project. Default `true`; set `false` to remove it. Anyone who can reach your site can use it. |
+   | `DEMO_ACCOUNT` | no | Shared demo account with two sample projects, opened from a secret link (Settings → Demo account → **Share Link to Demo Account**). Default `true`; set `false` to turn the link off. |
 
 4. Deploy. All data lives in the `music-data` volume mounted at `/data`: the SQLite database plus uploaded audio and images. Back up that volume.
 
@@ -146,5 +146,13 @@ curl -X POST -H "Authorization: Bearer mp_…" -H "Content-Type: audio/mpeg" \
 - **Pings:** to be pinged when @mentioned, add your Discord user ID under Settings → Profile (Discord: enable *Developer Mode*, then *Copy User ID*).
 
 Comments are stored in the app. Discord only receives notifications.
+
+## Demo account
+
+A shared **Demo** account comes with two sample projects: *Beethoven: Symphony No. 5* (four movements) and *Holst: The Planets* (seven movements), each with statuses, dates, notes, todos, comments and an inspiration canvas. They're created on start if missing.
+
+- **Sharing:** Settings → Demo account → **Share Link to Demo Account** copies a secret `/demo/…` link (on phones it opens the share sheet). Opening it signs straight in; someone already signed in is asked first. Admins can make a **New link**, which stops the old one and signs out current demo visitors.
+- **What it can do:** work in its own projects like any project owner (tracks, audio, statuses, comments, todos, inspirations) and create projects.
+- **What it can't:** see anyone else's projects or the people list, change settings (they're shown read-only), edit its profile, create API tokens, share projects, set Discord webhooks, or delete projects. Its comments never go to Discord. It has no password, so it can't sign in from the login page, and it can't be added to other projects.
 
 See [`docs/dev-plan.md`](docs/dev-plan.md) for the build plan and roadmap.

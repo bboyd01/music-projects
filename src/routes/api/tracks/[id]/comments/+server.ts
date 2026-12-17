@@ -6,6 +6,7 @@ import { requireTrackAccess } from '#lib/server/access.ts';
 import { nullableNum, readJson, str } from '#lib/server/http.ts';
 import { extractMentions } from '#lib/mentions.ts';
 import { notifyDiscord } from '#lib/server/discord.ts';
+import { isDemoProject } from '#lib/server/demo.ts';
 
 export async function POST({ params, request, locals }) {
 	// Viewers can comment: feedback is the point of sharing a project.
@@ -40,6 +41,8 @@ export async function POST({ params, request, locals }) {
 	});
 
 	const project = db.select().from(schema.projects).where(eq(schema.projects.id, track.projectId)).get()!;
+	// Demo activity stays inside the app.
+	if (user.isDemo || isDemoProject(project.id)) return json({ id }, { status: 201 });
 	notifyDiscord({
 		webhookUrl: project.discordWebhookUrl,
 		author: user.name,

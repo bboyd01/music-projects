@@ -29,14 +29,17 @@ export type UserSettings = {
 
 export const users = sqliteTable('users', {
 	id: text('id').primaryKey(),
-	/** Optional: the read-only test account has none. Sign-in accepts email or username. */
+	/** Optional: the demo account has none. Sign-in accepts email or username. */
 	email: text('email').unique(),
 	username: text('username').notNull().unique(),
 	name: text('name').notNull(),
 	passwordHash: text('password_hash').notNull(),
 	isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
-	/** Read-only accounts can view every project but change nothing. */
-	readOnly: integer('read_only', { mode: 'boolean' }).notNull().default(false),
+	/**
+	 * The shared demo account: opened from a secret link (never with a password),
+	 * sees only its own demo projects, and can't change account-level settings.
+	 */
+	isDemo: integer('is_demo', { mode: 'boolean' }).notNull().default(false),
 	discordUserId: text('discord_user_id'),
 	settings: text('settings', { mode: 'json' }).$type<UserSettings>().notNull().default({}),
 	createdAt: createdAt()

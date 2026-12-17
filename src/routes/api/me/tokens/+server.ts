@@ -7,7 +7,7 @@ import { createApiToken, listApiTokens } from '#lib/server/tokens.ts';
 function sessionUser(locals: App.Locals) {
 	const user = requireUser(locals.user);
 	if (locals.authVia !== 'session') error(403, 'Manage tokens from the app, not with a token');
-	if (user.readOnly) error(403, 'Read-only accounts can’t create API tokens');
+	if (user.isDemo) error(403, 'The demo account can’t create API tokens');
 	return user;
 }
 

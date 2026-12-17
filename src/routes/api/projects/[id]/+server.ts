@@ -10,7 +10,8 @@ import { audioPath } from '#lib/server/audio.ts';
 export async function PATCH({ params, request, locals }) {
 	const body = await readJson(request);
 	const needsOwner = body.discordWebhookUrl !== undefined;
-	requireProjectAccess(locals.user, params.id, needsOwner ? 'owner' : 'editor');
+	const { user } = requireProjectAccess(locals.user, params.id, needsOwner ? 'owner' : 'editor');
+	if (needsOwner && user.isDemo) error(403, 'The demo account can’t change Discord settings');
 
 	const statusId = nullableStr(body.statusId, 'Status');
 	if (statusId) {

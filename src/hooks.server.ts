@@ -4,7 +4,19 @@ import { bootstrap } from '#lib/server/bootstrap.ts';
 import { SESSION_COOKIE, toSafeUser, validateSession } from '#lib/server/auth.ts';
 import { userForBearer } from '#lib/server/tokens.ts';
 
-const PUBLIC_PATHS = ['/login', '/api/health'];
+const PUBLIC_PATHS = ['/login', '/demo', '/api/health'];
+
+/** Writes the demo account may not make (everything else follows its project role). */
+function demoBlocked(path: string, method: string) {
+	return (
+		path === '/settings' || // profile, password and people forms
+		path.startsWith('/api/me/') || // personal settings and API tokens
+		path.startsWith('/api/statuses') ||
+		path.startsWith('/api/backgrounds') ||
+		/^\/api\/projects\/[^/]+\/members$/.test(path) || // sharing
+		(method === 'DELETE' && /^\/api\/projects\/[^/]+$/.test(path)) // deleting a project
+	);
+}
 
 export const handle: Handle = async ({ event, resolve }) => {
 	await bootstrap();
@@ -39,15 +51,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);
 	}
 
-	// Read-only accounts can't change anything except their own view settings.
-	if (event.locals.user?.readOnly && !['GET', 'HEAD', 'OPTIONS'].includes(event.request.method)) {
-		const allowed = path === '/logout' || path === '/api/me/settings' || /^\/api\/projects\/[^/]+\/prefs$/.test(path);
-		if (!allowed) {
-			return new Response(JSON.stringify({ message: 'This is a read-only account' }), {
-				status: 403,
-				headers: { 'content-type': 'application/json' }
-			});
-		}
+	// The shared demo account works like any member of its own projects, but can't
+	// change account-level things: settings, profile, tokens, sharing, Discord.
+	if (event.locals.user?.isDemo && !['GET', 'HEAD', 'OPTIONS'].includes(event.request.method) && demoBlocked(path, event.request.method)) {
+		return new Response(JSON.stringify({ message: 'The demo account can’t change this' }), {
+			status: 403,
+			headers: { 'content-type': 'application/json' }
+		});
 	}
 
 	const settings = event.locals.user?.settings ?? {};

@@ -8,6 +8,7 @@ import { db, schema } from '#lib/server/db/index.ts';
 import { newId } from '#lib/server/id.ts';
 import { destroyUserSessions, hashPassword, verifyPassword } from '#lib/server/auth.ts';
 import { requireAdmin } from '#lib/server/access.ts';
+import { demoLinkToken, demoUser, resetDemoLink } from '#lib/server/demo.ts';
 
 async function folderUsage(dir: string) {
 	let bytes = 0;
@@ -35,10 +36,10 @@ async function storageUsage() {
 	return { audio, images, database };
 }
 
-export async function load({ locals }) {
+export async function load({ locals, url }) {
 	const me = locals.user!;
-	// Admins first, then read-only accounts, then everyone else (by name).
-	const rank = (u: { isAdmin: boolean; readOnly: boolean }) => (u.isAdmin ? 0 : u.readOnly ? 1 : 2);
+	// Admins first, then the demo account, then everyone else (by name).
+	const rank = (u: { isAdmin: boolean; isDemo: boolean }) => (u.isAdmin ? 0 : u.isDemo ? 1 : 2);
 	return {
 		users: me.isAdmin
 			? db
@@ -48,7 +49,7 @@ export async function load({ locals }) {
 						email: schema.users.email,
 						username: schema.users.username,
 						isAdmin: schema.users.isAdmin,
-						readOnly: schema.users.readOnly
+						isDemo: schema.users.isDemo
 					})
 					.from(schema.users)
 					.orderBy(asc(schema.users.name))
@@ -57,7 +58,9 @@ export async function load({ locals }) {
 			: [],
 		storage: me.isAdmin ? await storageUsage() : null,
 		globalWebhook: !!process.env.DISCORD_WEBHOOK_URL,
-		apiTokens: me.readOnly ? [] : listApiTokens(me.id)
+		apiTokens: me.isDemo ? [] : listApiTokens(me.id),
+		// The demo account can't hand out its own link.
+		demoLink: config.demoAccount && !me.isDemo && demoUser() ? `${config.publicUrl || url.origin}/demo/${demoLinkToken()}` : null
 	};
 }
 
@@ -137,9 +140,17 @@ export const actions = {
 		const id = field(form, 'id');
 		const password = String(form.get('password') ?? '');
 		if (password.length < 8) return fail(400, { section: 'users', message: 'Password must be at least 8 characters' });
+		const target = db.select({ isDemo: schema.users.isDemo }).from(schema.users).where(eq(schema.users.id, id)).get();
+		if (target?.isDemo) return fail(400, { section: 'users', message: 'The demo account opens from its link and has no password' });
 		db.update(schema.users).set({ passwordHash: await hashPassword(password) }).where(eq(schema.users.id, id)).run();
 		destroyUserSessions(id);
 		return { section: 'users', ok: 'Password reset; they’ve been signed out everywhere' };
+	},
+
+	resetDemoLink: async ({ locals }) => {
+		requireAdmin(locals.user);
+		resetDemoLink();
+		return { section: 'demo', ok: 'New link created. The old one no longer works.' };
 	},
 
 	deleteUser: async ({ request, locals }) => {

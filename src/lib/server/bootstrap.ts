@@ -5,10 +5,10 @@ import { newId } from './id';
 import { computePeaks } from './waveform';
 import { audioPath } from './audio';
 import { hashPassword, purgeExpiredSessions } from './auth';
+import { syncDemo } from './demo';
 import { defaultProjectStatuses, defaultTrackStatuses } from '#lib/palette.ts';
 
 let done = false;
-let testHash = '';
 
 export async function bootstrap() {
 	if (done) return;
@@ -46,29 +46,9 @@ export async function bootstrap() {
 		console.log(`[music-projects] Created admin account ${email}`);
 	}
 
-	if (config.includeTestUser) testHash = await hashPassword('test');
-	syncTestUser();
+	syncDemo();
 	purgeExpiredSessions();
 	backfillPeaks();
-}
-
-/** The read-only "test" account exists only while INCLUDE_TEST_USER is on. */
-function syncTestUser() {
-	const existing = db.select().from(schema.users).where(eq(schema.users.username, 'test')).get();
-	if (config.includeTestUser) {
-		if (!existing && testHash) {
-			db.insert(schema.users)
-				.values({ id: newId(), username: 'test', name: 'Test', email: null, passwordHash: testHash, readOnly: true })
-				.run();
-			console.log('[music-projects] Created read-only test account (test / test). Set INCLUDE_TEST_USER=false to remove it.');
-		} else if (existing && !existing.readOnly) {
-			// Never let a real account named "test" be silently changed.
-			console.warn('[music-projects] A non-read-only user named "test" exists; leaving it alone.');
-		}
-	} else if (existing?.readOnly) {
-		db.delete(schema.users).where(eq(schema.users.id, existing.id)).run();
-		console.log('[music-projects] Removed the read-only test account (INCLUDE_TEST_USER is off).');
-	}
 }
 
 /**

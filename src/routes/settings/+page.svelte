@@ -8,6 +8,8 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import Check from '@lucide/svelte/icons/check';
 	import { api } from '#lib/api.ts';
 	import { normalizeExt, projectPath } from '#lib/daw.ts';
 	import { setBgEffects, setMotion, setTheme } from '#lib/state/ui.svelte.ts';
@@ -20,8 +22,33 @@
 	const me = $derived(page.data.user!);
 	const statuses = $derived((page.data.statuses ?? []) as Status[]);
 	const settings = $derived(me.settings ?? {});
+	/** The shared demo account can look at its settings but not change them. */
+	const locked = $derived(me.isDemo);
+
+	let linkCopied = $state(false);
+	async function shareDemoLink() {
+		const url = data.demoLink;
+		if (!url) return;
+		// Phones get the share sheet; everywhere else the link is copied.
+		if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+			try {
+				await navigator.share({ title: 'Music Projects demo', url });
+				return;
+			} catch (e) {
+				if ((e as Error).name === 'AbortError') return;
+			}
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			linkCopied = true;
+			setTimeout(() => (linkCopied = false), 1800);
+		} catch {
+			/* clipboard unavailable — the link is shown and selectable */
+		}
+	}
 
 	async function save(patch: Record<string, string | boolean>) {
+		if (locked) return;
 		if (patch.theme) setTheme(patch.theme as 'system');
 		if (patch.motion) setMotion(patch.motion as 'on');
 		if (patch.bgEffects) setBgEffects(patch.bgEffects as 'on');
@@ -81,7 +108,8 @@
 				type="button"
 				role="radio"
 				aria-checked={value === o.value}
-				class="flex h-8 items-center gap-1.5 rounded-md px-3 text-[14px] font-medium {value === o.value ? 'bg-hover text-fg' : 'text-fg-3 hover:text-fg-2'}"
+				disabled={locked}
+				class="flex h-8 items-center gap-1.5 rounded-md px-3 text-[14px] font-medium disabled:cursor-not-allowed {value === o.value ? 'bg-hover text-fg' : 'text-fg-3 enabled:hover:text-fg-2'}"
 				onclick={() => onpick(o.value)}
 			>
 				{#if o.icon}<o.icon size={14} />{/if}{o.label}
@@ -103,6 +131,16 @@
 	</header>
 
 	<div class="space-y-6">
+		{#if locked}
+			<section class="card enter border-accent/40 p-5">
+				<p class="eyebrow mb-1 text-accent">Demo account</p>
+				<h2 class="serif mb-1 text-2xl">You’re exploring the demo</h2>
+				<p class="text-[14px] text-fg-2">
+					This account is shared, so its settings are view-only. Browse the projects, play the tracks, and try comments, todos and inspirations.
+				</p>
+			</section>
+		{/if}
+
 		<section class="card enter p-5">
 			<h2 class="serif mb-4 text-2xl">Appearance</h2>
 			<div class="space-y-4">
@@ -164,6 +202,7 @@
 								class="input font-mono text-[13.5px]"
 								placeholder="/Users/you/Documents/REAPER Media/PROJECTS/"
 								value={settings.projectFolder ?? ''}
+								disabled={locked}
 								spellcheck="false"
 								autocapitalize="none"
 								onchange={(e) => save({ projectFolder: e.currentTarget.value })}
@@ -175,6 +214,7 @@
 								class="input font-mono text-[13.5px]"
 								placeholder=".rpp"
 								value={settings.projectExt ?? ''}
+								disabled={locked}
 								spellcheck="false"
 								autocapitalize="none"
 								onchange={(e) => save({ projectExt: e.currentTarget.value })}
@@ -204,30 +244,58 @@
 			</div>
 		</section>
 
-		{#if !me.readOnly}<ApiCard tokens={data.apiTokens} />{/if}
+		{#if !locked}<ApiCard tokens={data.apiTokens} />{/if}
 
-		{#if me.readOnly}
+		{#if data.demoLink}
 			<section class="card enter p-5">
-				<h2 class="serif mb-1 text-2xl">Read-only account</h2>
-				<p class="text-[14px] text-fg-2">You can browse and listen to every project, but not change anything. Appearance and music-link settings above still apply to you.</p>
+				<h2 class="serif mb-1 text-2xl">Demo account</h2>
+				<p class="mb-4 text-[13.5px] text-fg-3">
+					Anyone with this link can open a shared demo with sample projects. It can’t see your projects, people or settings.
+				</p>
+				<div class="flex flex-wrap items-center gap-2">
+					<button class="btn btn-primary" onclick={shareDemoLink}>
+						{#if linkCopied}<Check size={15} /> Link copied{:else}<Share2 size={15} /> Share Link to Demo Account{/if}
+					</button>
+					{#if me.isAdmin}
+						<form
+							method="POST"
+							action="?/resetDemoLink"
+							use:enhance={({ cancel }) => {
+								if (!confirm('Create a new demo link? The current link stops working and anyone using the demo is signed out.')) return cancel();
+								return submit();
+							}}
+						>
+							<button class="btn btn-ghost">New link</button>
+						</form>
+					{/if}
+					{@render status('demo')}
+				</div>
+				<code class="mt-3 block overflow-x-auto rounded-lg bg-[var(--glass-solid)] px-3 py-2 font-mono text-[13px] whitespace-nowrap text-fg-2 select-all">{data.demoLink}</code>
 			</section>
-		{:else}
+		{/if}
+
 		<section class="card enter p-5">
 			<h2 class="serif mb-4 text-2xl">Profile</h2>
 			<form method="POST" action="?/profile" class="grid gap-3 sm:grid-cols-2" use:enhance={submit}>
-				<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Name</span><input class="input" name="name" value={me.name} required /></label>
-				<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Username (for @mentions)</span><input class="input" name="username" value={me.username} required /></label>
-				<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Email</span><input class="input" type="email" name="email" value={me.email ?? ''} required /></label>
-				<label class="block">
-					<span class="mb-1 block text-[13px] text-fg-2">Discord user ID <span class="text-fg-3">(optional)</span></span>
-					<input class="input" name="discordUserId" value={me.discordUserId ?? ''} inputmode="numeric" placeholder="Pings you on Discord when mentioned" />
-				</label>
-				<div class="flex items-center gap-3 sm:col-span-2">
-					<button class="btn btn-primary">Save profile</button>
-					{@render status('profile')}
-				</div>
+				<fieldset class="contents" disabled={locked}>
+					<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Name</span><input class="input" name="name" value={me.name} required /></label>
+					<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Username (for @mentions)</span><input class="input" name="username" value={me.username} required /></label>
+					{#if !locked}
+						<label class="block"><span class="mb-1 block text-[13px] text-fg-2">Email</span><input class="input" type="email" name="email" value={me.email ?? ''} required /></label>
+						<label class="block">
+							<span class="mb-1 block text-[13px] text-fg-2">Discord user ID <span class="text-fg-3">(optional)</span></span>
+							<input class="input" name="discordUserId" value={me.discordUserId ?? ''} inputmode="numeric" placeholder="Pings you on Discord when mentioned" />
+						</label>
+						<div class="flex items-center gap-3 sm:col-span-2">
+							<button class="btn btn-primary">Save profile</button>
+							{@render status('profile')}
+						</div>
+					{/if}
+				</fieldset>
 			</form>
 		</section>
+
+		{#if !locked}
 
 		<section class="card enter p-5">
 			<h2 class="serif mb-4 text-2xl">Password</h2>
@@ -277,11 +345,11 @@
 								<p class="truncate font-medium">
 									{u.name}
 									{#if u.isAdmin}<span class="chip ml-1 h-5 text-[12px]">Admin</span>{/if}
-									{#if u.readOnly}<span class="chip ml-1 h-5 text-[12px]">Read-only</span>{/if}
+									{#if u.isDemo}<span class="chip ml-1 h-5 text-[12px]">Demo</span>{/if}
 								</p>
-								<p class="truncate text-[13px] text-fg-3">@{u.username}{u.email ? ` · ${u.email}` : ''}{u.readOnly ? ' · password “test” · INCLUDE_TEST_USER' : ''}</p>
+								<p class="truncate text-[13px] text-fg-3">@{u.username}{u.email ? ` · ${u.email}` : ''}{u.isDemo ? ' · opens from the demo link' : ''}</p>
 							</div>
-							{#if u.id !== me.id && !u.readOnly}
+							{#if u.id !== me.id && !u.isDemo}
 								<form
 									method="POST"
 									action="?/resetPassword"

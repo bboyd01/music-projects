@@ -78,7 +78,7 @@ export type SafeUser = {
 	username: string;
 	name: string;
 	isAdmin: boolean;
-	readOnly: boolean;
+	isDemo: boolean;
 	discordUserId: string | null;
 	settings: schema.UserSettings;
 };
@@ -90,7 +90,7 @@ export function toSafeUser(u: schema.User): SafeUser {
 		username: u.username,
 		name: u.name,
 		isAdmin: u.isAdmin,
-		readOnly: u.readOnly,
+		isDemo: u.isDemo,
 		discordUserId: u.discordUserId,
 		settings: u.settings ?? {}
 	};

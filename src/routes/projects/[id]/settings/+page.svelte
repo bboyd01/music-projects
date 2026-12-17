@@ -13,9 +13,10 @@
 	import StatusSelect from '#lib/components/StatusSelect.svelte';
 
 	let { data } = $props();
-	const isOwner = $derived(data.role === 'owner');
-	const canEdit = $derived(data.role !== 'viewer');
 	const me = $derived(page.data.user!);
+	const canEdit = $derived(data.role !== 'viewer');
+	// The demo account owns its projects but can't share them, set Discord, or delete them.
+	const isOwner = $derived(data.role === 'owner' && !me.isDemo);
 	const pid = $derived(data.project.id);
 
 	let description = $state('');
@@ -163,7 +164,7 @@
 					{:else}
 						<span class="chip capitalize">{m.role}</span>
 					{/if}
-					{#if isOwner || m.id === me.id}
+					{#if (isOwner || m.id === me.id) && !me.isDemo}
 						<button class="icon-btn hover:text-danger" title={m.id === me.id ? 'Leave project' : 'Remove'} aria-label="Remove {m.name}" onclick={() => removeMember(m.id, m.name)}><X size={15} /></button>
 					{/if}
 				</li>
