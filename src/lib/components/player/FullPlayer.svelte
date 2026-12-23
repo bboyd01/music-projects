@@ -39,8 +39,8 @@
 		};
 	});
 
-	// ── Swipe down: left half = minimize, right half = open track page ──
-	let start = $state<{ x: number; y: number; left: boolean } | null>(null);
+	// ── Swipe down anywhere: minimize, back to the page underneath ──
+	let start = $state<{ x: number; y: number } | null>(null);
 	let dragY = $state(0);
 	let dragging = $state(false);
 	const THRESHOLD = 90;
@@ -50,7 +50,7 @@
 		// Don't hijack the seek bar or buttons.
 		if (e.touches.length !== 1 || target.closest('[role=slider], button, a, input, textarea')) return;
 		const t = e.touches[0];
-		start = { x: t.clientX, y: t.clientY, left: t.clientX < window.innerWidth / 2 };
+		start = { x: t.clientX, y: t.clientY };
 	}
 	function onTouchMove(e: TouchEvent) {
 		if (!start) return;
@@ -66,14 +66,13 @@
 	}
 	function onTouchEnd() {
 		if (start && dragging && dragY >= THRESHOLD * 0.6) {
-			if (start.left) minimize();
-			else openTrack();
+			minimize();
 		}
 		start = null;
 		dragging = false;
 		dragY = 0;
 	}
-	const hint = $derived(dragging && start ? (start.left ? 'Minimize' : 'Open track') : null);
+	const hint = $derived(dragging && start ? 'Minimize' : null);
 </script>
 
 <!-- Escape minimizes, unless a dialog (e.g. the comment box) is open on top — that closes first. -->
