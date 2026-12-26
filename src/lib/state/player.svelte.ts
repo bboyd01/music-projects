@@ -1,4 +1,4 @@
-import { goto, pushState } from '$app/navigation';
+import { goto, invalidateAll, pushState } from '$app/navigation';
 import { page } from '$app/state';
 import { api } from '#lib/api.ts';
 import type { Backdrop, TrackDetail } from '#lib/server/queries.ts';
@@ -68,6 +68,16 @@ class Player {
 		const replaceState = !!page.state.fullPlayer;
 		this.mode = 'mini';
 		return goto(href, { replaceState });
+	}
+
+	/**
+	 * Re-run the page's data loading without closing the fullscreen player.
+	 * A plain invalidateAll() drops the shallow-routing state that marks the
+	 * player's history entry, which reads as "Back was pressed" and closes it.
+	 */
+	refreshData() {
+		if (!page.state.fullPlayer) return invalidateAll();
+		return goto(location.href, { replace: true, refreshAll: true, state: page.state, reset: false });
 	}
 
 	/** Keep the player in step when Back/Forward moves across its history entry. */

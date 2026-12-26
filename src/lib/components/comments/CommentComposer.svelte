@@ -6,7 +6,6 @@
 	import { api } from '#lib/api.ts';
 	import { formatTime } from '#lib/time.ts';
 	import { toast } from '#lib/state/ui.svelte.ts';
-	import { invalidateAll } from '$app/navigation';
 
 	let body = $state('');
 	let busy = $state(false);
@@ -27,7 +26,7 @@
 			toast(composer.timestampSec != null ? `Comment added at ${formatTime(composer.timestampSec)}` : 'Comment added');
 			composer.onPosted?.();
 			if (player.current?.id === composer.trackId) void player.refreshDetail();
-			void invalidateAll();
+			void player.refreshData(); // keeps the fullscreen player open if it is
 		} finally {
 			busy = false;
 		}
